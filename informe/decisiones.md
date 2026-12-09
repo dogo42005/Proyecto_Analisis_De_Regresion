@@ -99,3 +99,25 @@ Decide: Amelie Ramírez (Rol 3). Todo ajustado solo con entrenamiento (n = 3.153
 
 Nota para el grupo (póster): si el DTI sale del modelo, los 81 créditos sin DTI podrían volver a la base. Para el Hito 2 no se
 toca la base (la prueba F exige los mismos créditos en ambos modelos).
+
+---
+
+## Propuesta del 09-12-2026 (Hito 3, póster) — pendiente de confirmar por el grupo el jueves 10-12
+
+Propone: Amelie Ramírez (Rol 1). Responde a las observaciones 2 y 3 del profesor sobre el avance. Ajuste solo con
+entrenamiento (n = 3.153); validación con los 803 más recientes. Fuentes: `src/modelos_competidores.py`,
+`notebooks/rol1_modelos_competidores.ipynb`, `outputs/tables/comp_01_comparacion.csv` a `comp_03_conteos.csv`,
+`outputs/figures/comp_efecto_ltv.png`.
+
+| # | Tema | Propuesta | Por qué |
+|---|---|---|---|
+| M | Modelo final del póster | **M1 = reducido lineal del Hito 2 (M0) + LTV².** | Competidores sobre M0: M1 (+ LTV²), M2 (+ tramo LTV > 80), M3 (+ tramo × con seguro), M4 (+ tramo × % seguro), M5 (+ ocupación × LTV), M6 (+ LTV² + ocupación × LTV). M1 es el único que mejora significativamente el ajuste (F = 13,70; p < 0,001) y el mejor por AIC (−70,6) y BIC (86,9). M6 empata en AIC pero el BIC lo castiga (100,0) y la interacción no aporta sobre M1 (F = 1,49; p = 0,22). Tramos e interacción con el seguro no aportan (p ≥ 0,49): el seguro ya captura el cambio en 80 % (0 créditos con LTV ≤ 80 % tienen seguro; 1.082 de 1.095 sobre 80 % sí) y sobre 80 % solo hay 13 sin seguro para comparar. Ocupación × LTV no aporta (F = 1,13; p = 0,32) y se estima con poca precisión (311 de inversión, 158 de segunda vivienda). En validación ningún modelo mejora de forma relevante (RMSE 0,358–0,360; M1 0,3595 vs. M0 0,3587): M1 no gana capacidad predictiva, pero tampoco la pierde. Se prefiere a M0 porque responde a la observación del profesor y describe mejor la relación con el LTV. |
+
+### Interpretación (Amelie)
+
+- Efecto del LTV en M1: creciente pero cada vez más suave (LTV +0,0206; LTV² −0,00010; vértice en LTV ≈ 98,5, casi en el
+  borde del rango 13–100), por lo que dentro de los datos la LGD nunca baja con el LTV.
+- La “loma” del EDA (la LGD subía hasta 70–80 % y luego bajaba) no era un efecto del LTV sino del seguro hipotecario,
+  exigido por Freddie Mac sobre 80 % y que reduce la pérdida. Al controlar por el seguro desaparece; esto también
+  explica que el coeficiente del LTV sea positivo aunque el gráfico del EDA muestre lo contrario.
+- No se agrega la fecha de liquidación (no se conoce al originar; observación 4 del profesor).

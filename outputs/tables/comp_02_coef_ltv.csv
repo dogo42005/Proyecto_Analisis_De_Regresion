@@ -1,0 +1,19 @@
+modelo,termino,coef,ee,p
+M0 reducido lineal,ltv,0.006834,0.000616,0.0
+M1 + LTV²,ltv,0.02057,0.003762,0.0
+M1 + LTV²,I(ltv ** 2),-0.000104,2.8e-05,0.000219
+M2 + tramo LTV>80,ltv,0.006947,0.000638,0.0
+M2 + tramo LTV>80,tramo80,-0.001589,0.0023,0.48969
+M3 + tramo × con seguro,ltv,0.00693,0.000639,0.0
+M3 + tramo × con seguro,tramo80,-0.00042,0.003719,0.910048
+M3 + tramo × con seguro,tramo80:con_seguro,-0.001818,0.004547,0.689299
+M4 + tramo × % seguro,ltv,0.006937,0.000639,0.0
+M4 + tramo × % seguro,tramo80,-0.000951,0.00327,0.771138
+M4 + tramo × % seguro,tramo80:mi_pct,-3.3e-05,0.000122,0.783886
+M5 + ocupación × LTV,ltv,0.007041,0.000633,0.0
+M5 + ocupación × LTV,"ltv:C(occupancy_status, Treatment('P'))[T.I]",-0.002303,0.00153,0.132342
+M5 + ocupación × LTV,"ltv:C(occupancy_status, Treatment('P'))[T.S]",-0.000257,0.001895,0.891984
+M6 + LTV² + ocupación × LTV,ltv,0.021205,0.003785,0.0
+M6 + LTV² + ocupación × LTV,"ltv:C(occupancy_status, Treatment('P'))[T.I]",-0.002615,0.001529,0.087308
+M6 + LTV² + ocupación × LTV,"ltv:C(occupancy_status, Treatment('P'))[T.S]",-0.000641,0.001894,0.735091
+M6 + LTV² + ocupación × LTV,I(ltv ** 2),-0.000107,2.8e-05,0.00015
