@@ -760,6 +760,143 @@ def figura1(df):
     print("  copia: informe/avance/figuras/figura1.pdf")
 
 
+# ---------------------------------------------------------------------------
+# Figuras del póster (Hito 3, sección "Motivación, datos, EDA y transformaciones")
+# ---------------------------------------------------------------------------
+# Tamaño real en el póster: una columna de ~25 cm de ancho en un A0. Con la
+# figura a tamaño real, una letra de 20 pt se lee a 1-2 metros. Si la columna de
+# la plantilla de Canva mide otra cosa, basta con cambiar ANCHO_CM.
+ANCHO_CM = 25
+POSTER_DIR = FIG_DIR / "poster"
+POSTER_RC = {
+    "font.size": 20, "axes.titlesize": 22, "axes.labelsize": 20,
+    "xtick.labelsize": 18, "ytick.labelsize": 18, "legend.fontsize": 18,
+    "axes.linewidth": 1.2, "grid.linewidth": 0.8, "lines.linewidth": 3,
+}
+
+
+def save_poster(fig, name):
+    """Guarda en PNG a 300 dpi (calidad de impresión) y en SVG (vectorial),
+    ambos formatos que Canva acepta."""
+    POSTER_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(POSTER_DIR / f"{name}.png", dpi=300)
+    fig.savefig(POSTER_DIR / f"{name}.svg")
+    plt.close(fig)
+    print(f"  póster: outputs/figures/poster/{name}.png / .svg")
+
+
+def figuras_poster(df):
+    """Cuatro figuras separadas para el póster, cada una respalda una decisión:
+      1. Distribución de la LGD por tramo   -> respuesta = LGD original (A)
+      2. LGD vs. monto: original y log       -> transformación del monto (H)
+      3. LGD por ocupación, propósito y n.º de unidades -> factores con mayor diferencia
+      4. Correlaciones entre predictores     -> LTV en vez de CLTV (K) y colinealidad con el seguro
+    Son las mismas cifras de los pasos 1, 3, 4 y 5 (ya aprobadas), en tamaño de póster.
+    """
+    from statsmodels.nonparametric.smoothers_lowess import lowess
+
+    print("\nFiguras del póster")
+    ancho = ANCHO_CM / 2.54  # pulgadas
+    train = df[df["split"] == "train"]
+
+    with plt.rc_context(POSTER_RC):
+        # --- 1. Distribución de la LGD por tramo ---------------------------
+        fig, ax = plt.subplots(figsize=(ancho, ancho * 0.55))
+        bins = np.linspace(-1.1, 2.7, 39)
+        for s, nom in [("train", "Entrenamiento (hasta 2014)"), ("valid", "Validación (desde 2015)")]:
+            x = df.loc[df["split"] == s, "lgd"]
+            pct_neg = f"{100 * (x < 0).mean():.1f}".replace(".", ",")
+            pct_gt1 = f"{100 * (x > 1).mean():.1f}".replace(".", ",")
+            ax.hist(x, bins=bins, density=True, histtype="step", linewidth=3, color=COLORS[s],
+                    label=f"{nom}: {pct_neg} % < 0 · {pct_gt1} % > 1")
+        for v in (0, 1):
+            ax.axvline(v, color=INK_2, linestyle="--", linewidth=1.5)
+        ax.set_xlabel("LGD = pérdida / saldo adeudado al cierre")
+        ax.set_ylabel("Densidad")
+        # Leyenda sobre el gráfico (dentro taparía las barras)
+        ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 1.0), fontsize=17)
+        coma_decimal(ax)
+        fig.tight_layout()
+        save_poster(fig, "poster_eda_1_distribucion_lgd")
+
+        # --- 2. LGD vs. monto en escala original y logarítmica (entrenamiento)
+        fig, axes = plt.subplots(1, 2, figsize=(ancho, ancho * 0.48), sharey=True)
+        y = train["lgd"]
+        for ax, (tit, x) in zip(axes, [("Original", train["orig_upb"]),
+                                       ("Logaritmo", np.log(train["orig_upb"]))]):
+            ax.scatter(x, y, s=6, color=COLORS["train"], alpha=0.25, linewidths=0, rasterized=True)
+            suav = lowess(y, x, frac=0.3)
+            ax.plot(suav[:, 0], suav[:, 1], color=INK, linewidth=3.5)
+            for v in (0, 1):
+                ax.axhline(v, color=INK_2, linestyle="--", linewidth=1.2)
+            r = f"{np.corrcoef(x, y)[0, 1]:.2f}".replace(".", ",")
+            ax.set_title(f"{tit} · r = {r}", loc="left")
+            ax.grid(axis="x", visible=False)
+            coma_decimal(ax)
+        axes[0].set_xlabel("Monto (miles de USD)")
+        axes[1].set_xlabel("log(monto)")
+        axes[0].set_ylabel("LGD")
+        axes[0].set_ylim(-1.1, 2.6)
+        fig.tight_layout()
+        save_poster(fig, "poster_eda_2_monto_log")
+
+        # --- 3. LGD por los factores con mayor diferencia entre niveles ---------
+        factores = ["occupancy_status", "loan_purpose", "n_units_grp"]
+        n_niv = [len(LEVEL_NAMES[c]) for c in factores]
+        fig, axes = plt.subplots(3, 1, figsize=(ancho, ancho * 0.85), sharex=True,
+                                 gridspec_kw={"height_ratios": n_niv})
+        for ax, c in zip(axes, factores):
+            niveles = list(LEVEL_NAMES[c])[::-1]  # el primero queda arriba
+            for s, desplaz in [("train", 0.19), ("valid", -0.19)]:
+                datos = [df.loc[(df[c] == cod) & (df["split"] == s), "lgd"] for cod in niveles]
+                ax.boxplot(datos, positions=np.arange(len(niveles)) + desplaz, widths=0.32,
+                           orientation="horizontal", patch_artist=True, showfliers=False,
+                           boxprops=dict(facecolor=COLORS[s], alpha=0.45, edgecolor=COLORS[s], linewidth=1.5),
+                           medianprops=dict(color=INK, linewidth=3),
+                           whiskerprops=dict(color=COLORS[s], linewidth=1.5),
+                           capprops=dict(color=COLORS[s], linewidth=1.5))
+            ax.set_yticks(np.arange(len(niveles)), [LEVEL_NAMES[c][cod] for cod in niveles])
+            ax.set_title(FACTORS[c], loc="left")
+            for v in (0, 1):
+                ax.axvline(v, color=INK_2, linestyle="--", linewidth=1.2)
+            ax.grid(axis="y", visible=False)
+            ax.grid(axis="x", visible=True)
+            coma_decimal(ax, ejes="x")
+        axes[-1].set_xlabel("LGD")
+        handles = [matplotlib.patches.Patch(facecolor=COLORS[s], alpha=0.45, edgecolor=COLORS[s], label=nom)
+                   for s, nom in [("train", "Entrenamiento"), ("valid", "Validación")]]
+        # Leyenda arriba, fuera de los paneles (dentro tapaba cajas)
+        fig.legend(handles=handles, frameon=False, loc="upper right", ncol=2, fontsize=18)
+        fig.tight_layout(rect=(0, 0, 1, 0.95))
+        save_poster(fig, "poster_eda_3_factores")
+
+        # --- 4. Correlaciones (entrenamiento) ---------------------------------
+        cols = ["lgd"] + list(NUM_PREDICTORS)
+        nombres = ["LGD", "Puntaje", "LTV", "CLTV", "DTI", "Seguro", "Monto", "Tasa"]
+        # .round(3) igual que en el paso 4, para que las cifras coincidan con los
+        # párrafos aprobados (p. ej. DTI = −0,10 y no −0,09)
+        m = train[cols].corr().round(3).values
+        fig, ax = plt.subplots(figsize=(ancho, ancho * 0.8))
+        im = ax.imshow(m, cmap=DIVERGING, vmin=-1, vmax=1)
+        ax.set_xticks(range(len(cols)), nombres, rotation=40, ha="right")
+        ax.set_yticks(range(len(cols)), nombres)
+        ax.grid(False)
+        for i in range(len(cols)):
+            for j in range(len(cols)):
+                valor = round(m[i, j], 2) + 0.0   # + 0.0 evita "-0,00"
+                ax.text(j, i, f"{valor:.2f}".replace(".", ",").replace("-0,00", "0,00"),
+                        ha="center", va="center", fontsize=15,
+                        color="white" if abs(m[i, j]) >= 0.6 else INK)
+        barra = fig.colorbar(im, ax=ax, shrink=0.85)
+        barra.set_label("Correlación de Pearson")
+        barra.ax.yaxis.set_major_formatter(
+            matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        fig.tight_layout()
+        save_poster(fig, "poster_eda_4_correlaciones")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     df = load_model_data()
@@ -772,6 +909,7 @@ def main():
     paso5_transformaciones(df)
     paso6_lgd_sin_dti()
     figura1(df)
+    figuras_poster(df)
 
 
 if __name__ == "__main__":
