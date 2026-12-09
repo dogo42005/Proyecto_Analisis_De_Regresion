@@ -1,6 +1,11 @@
 """Modelos del Hito 2: OLS completo y reducido, diagnóstico y validación.
 
-Uso:  python src/modelos.py
+Uso:  python src/modelos.py                  reproduce el Hito 2 (Tabla 2, diagnóstico del reducido, Figura 2)
+      python src/modelos.py --final          diagnóstico y validación del modelo final del póster (MODELO_FINAL)
+      python src/modelos.py --formula "lgd ~ ..." --prefijo otro   cualquier fórmula (salidas otro_*)
+
+Para el póster (Hito 3) la función diagnosticar() recibe cualquier fórmula y escribe las mismas tablas
+y la figura de diagnóstico con el prefijo que se le indique, sin tocar las salidas del Hito 2.
 
 Decisiones aplicadas (informe/decisiones.md): A (lgd original), H (log monto), I (resto en
 escala original), J (seguro = indicadora + mi_pct), K (LTV, no CLTV), L (completo con 14
@@ -19,6 +24,7 @@ Salidas:
   outputs/tables/mod_10_errores_robustos_hc3.csv  p-valores clásicos vs. robustos (HC3)
   outputs/tables/mod_11_varianza_residuos.csv  desv. est. de los residuos por quintil de ajustado
   outputs/figures/figura2.(png|pdf)         paneles de diagnóstico (+ copia en informe/avance/figuras)
+  Con --final: las mismas tablas como final_01 a final_11 y outputs/figures/final_diagnostico.(png|pdf)
 """
 from pathlib import Path
 
@@ -82,20 +88,50 @@ def cargar():
     return df
 
 
-def formula(bloques):
-    return "lgd ~ " + " + ".join(BLOQUES[b] for b in bloques)
+# Modelo final propuesto para el póster (decisión M, pendiente de confirmar el 10-12): reducido + LTV².
+# Para cambiarlo, editar solo este diccionario: los bloques definen la fórmula y los grupos del GVIF.
+MODELO_FINAL = {b: BLOQUES[b] for b in BLOQUES if b not in FUERA_REDUCIDO}
+MODELO_FINAL["ltv"] = "ltv + I(ltv**2)"  # LTV lineal y cuadrático forman un solo bloque
+
+
+def formula(bloques, tabla=None):
+    """Fórmula a partir de una lista de bloques (de BLOQUES) o de un diccionario bloque -> términos"""
+    if isinstance(bloques, dict):
+        return "lgd ~ " + " + ".join(bloques.values())
+    tabla = tabla or BLOQUES
+    return "lgd ~ " + " + ".join(tabla[b] for b in bloques)
+
+
+def _norm(t):
+    return t.replace(" ", "")
+
+
+def bloques_desde_formula(f):
+    """Si la fórmula no viene con bloques, cada término de la fórmula es su propio bloque"""
+    lado_derecho = f.split("~", 1)[1]
+    return {t.strip(): t.strip() for t in lado_derecho.split(" + ")}
 
 
 def gvif(modelo, bloques):
     """VIF generalizado por bloque (Fox y Monette): det(R11)·det(R22)/det(R).
+    bloques: lista de nombres de BLOQUES o diccionario bloque -> términos ("a + b").
     Para comparar bloques con distinto n.º de columnas se usa GVIF^(1/(2·gl))."""
+    if not isinstance(bloques, dict):
+        bloques = {b: BLOQUES[b] for b in bloques}
+    datos = modelo.model.data  # el nombre del atributo cambia entre versiones de statsmodels
+    info = getattr(datos, "design_info", None) or datos.model_spec
     X = pd.DataFrame(modelo.model.exog, columns=modelo.model.exog_names).drop(columns="Intercept")
+    cols = list(X.columns)
     R = np.corrcoef(X.to_numpy(), rowvar=False)
     det_R = np.linalg.det(R)
     filas = []
-    for b in bloques:
-        terms = BLOQUES[b].split(" + ")
-        idx = [i for i, c in enumerate(X.columns) if any(c.startswith(t) for t in terms)]
+    for b, definicion in bloques.items():
+        terms = {_norm(t) for t in definicion.split(" + ")}
+        nombres = []  # columnas del diseño que pertenecen a los términos del bloque
+        for tn in info.term_names:
+            if _norm(tn) in terms:
+                nombres += info.column_names[info.slice(tn)]
+        idx = [cols.index(c) for c in nombres]
         resto = [i for i in range(X.shape[1]) if i not in idx]
         g = np.linalg.det(R[np.ix_(idx, idx)]) * np.linalg.det(R[np.ix_(resto, resto)]) / det_R
         filas.append({"bloque": b, "gl": len(idx), "GVIF": g, "GVIF_ajustado": g ** (1 / (2 * len(idx))),
@@ -103,38 +139,27 @@ def gvif(modelo, bloques):
     return pd.DataFrame(filas)
 
 
-def main():
-    df = cargar()
+def diagnosticar(df, f, bloques=None, prefijo="final", figura="final_diagnostico", copia_informe=None):
+    """Diagnóstico y validación de un modelo cualquiera ajustado con entrenamiento.
+
+    f: fórmula de statsmodels · bloques: grupos para el GVIF (por defecto, un bloque por término)
+    Escribe {prefijo}_02 a {prefijo}_11 (mismo contenido que mod_02 a mod_11) y la figura de diagnóstico.
+    Devuelve el modelo ajustado.
+    """
     train, valid = df[df["split"] == "train"].copy(), df[df["split"] == "valid"].copy()
-    completo_b = list(BLOQUES)
-    reducido_b = [b for b in completo_b if b not in FUERA_REDUCIDO]
-    m_c = smf.ols(formula(completo_b), data=train).fit()
-    m_r = smf.ols(formula(reducido_b), data=train).fit()
-
-    # --- Tabla 2: comparación ------------------------------------------------
-    F, p_F, _ = m_c.compare_f_test(m_r)
-    filas = []
-    for nom, m in [("Completo", m_c), ("Reducido", m_r)]:
-        e = valid["lgd"] - m.predict(valid)
-        filas.append({"modelo": nom, "parametros": int(m.df_model + 1), "r2": m.rsquared,
-                      "r2_ajustado": m.rsquared_adj, "aic": m.aic, "bic": m.bic,
-                      "F_global": m.fvalue, "p_F_global": m.f_pvalue,
-                      "rmse_valid": np.sqrt((e ** 2).mean()), "mae_valid": e.abs().mean()})
-    tab = pd.DataFrame(filas)
-    tab["F_reducido_vs_completo"] = [np.nan, F]
-    tab["p_F_reducido_vs_completo"] = [np.nan, p_F]
+    bloques = bloques or bloques_desde_formula(f)
+    m_r = smf.ols(f, data=train).fit()
     TAB_DIR.mkdir(parents=True, exist_ok=True)
-    tab.round(4).to_csv(TAB_DIR / "mod_01_comparacion.csv", index=False)
-    print("Tabla 2:\n", tab.round(4).to_string(index=False))
+    out = lambda num, nombre: TAB_DIR / f"{prefijo}_{num:02d}_{nombre}.csv"
 
-    # --- Coeficientes del reducido -------------------------------------------
+    # --- Coeficientes ---------------------------------------------------------
     coef = pd.DataFrame({"estimacion": m_r.params, "ee": m_r.bse, "t": m_r.tvalues, "p": m_r.pvalues})
-    coef.round(5).to_csv(TAB_DIR / "mod_02_coeficientes.csv")
+    coef.round(5).to_csv(out(2, "coeficientes"))
 
     # --- VIF / GVIF ----------------------------------------------------------
-    vif = gvif(m_r, reducido_b).round(3)
-    vif.to_csv(TAB_DIR / "mod_03_vif.csv", index=False)
-    print("\nGVIF (reducido):\n", vif.to_string(index=False))
+    vif = gvif(m_r, bloques).round(3)
+    vif.to_csv(out(3, "vif"), index=False)
+    print(f"\nGVIF ({prefijo}):\n", vif.to_string(index=False))
 
     # --- Influencia: apalancamiento, residuos estudentizados, Cook ------------
     inf = m_r.get_influence()
@@ -146,7 +171,7 @@ def main():
     train["atipico_lgd"] = (train["lgd"] < q1 - 1.5 * (q3 - q1)) | (train["lgd"] > q3 + 1.5 * (q3 - q1))
     umbral_h, umbral_cook = 2 * p / n, 4 / n
     top = train.nlargest(15, "cook")[["loan_id", "lgd", "orig_upb", "ltv", "mi_pct", "h", "r_est", "cook", "atipico_lgd"]]
-    top.round(4).to_csv(TAB_DIR / "mod_04_influyentes.csv", index=False)
+    top.round(4).to_csv(out(4, "influyentes"), index=False)
     resumen_inf = {
         "n": n, "p": p, "umbral_h_2p/n": umbral_h, "n_h_alto": int((train["h"] > umbral_h).sum()),
         "umbral_cook_4/n": umbral_cook, "n_cook_alto": int((train["cook"] > umbral_cook).sum()),
@@ -155,14 +180,14 @@ def main():
         "atipicos_lgd": int(train["atipico_lgd"].sum()),
         "atipicos_lgd_con_cook_alto": int((train["atipico_lgd"] & (train["cook"] > umbral_cook)).sum()),
     }
-    pd.Series(resumen_inf).to_csv(TAB_DIR / "mod_05_resumen_influencia.csv", header=["valor"])
+    pd.Series(resumen_inf).to_csv(out(5, "resumen_influencia"), header=["valor"])
     print("\nInfluencia:", {k: (round(v, 4) if isinstance(v, float) else v) for k, v in resumen_inf.items()})
 
-    # Sensibilidad: ¿cambian los coeficientes al sacar los 21 atípicos de LGD?
-    m_sin = smf.ols(formula(reducido_b), data=train[~train["atipico_lgd"]]).fit()
+    # Sensibilidad: ¿cambian los coeficientes al sacar las LGD atípicas?
+    m_sin = smf.ols(f, data=train[~train["atipico_lgd"]]).fit()
     sens = pd.DataFrame({"con_atipicos": m_r.params, "sin_atipicos": m_sin.params})
     sens["cambio_relativo_%"] = 100 * (sens["sin_atipicos"] - sens["con_atipicos"]) / sens["con_atipicos"].abs()
-    sens.round(4).to_csv(TAB_DIR / "mod_06_sensibilidad_atipicos.csv")
+    sens.round(4).to_csv(out(6, "sensibilidad_atipicos"))
 
     # Pruebas formales de apoyo
     from statsmodels.stats.diagnostic import het_breuschpagan
@@ -171,9 +196,9 @@ def main():
     pd.Series({"breusch_pagan_LM": bp_stat, "breusch_pagan_p": bp_p, "jarque_bera": jb.statistic,
                "jarque_bera_p": jb.pvalue, "asimetria_resid": stats.skew(m_r.resid),
                "curtosis_exceso_resid": stats.kurtosis(m_r.resid)}).round(5).to_csv(
-        TAB_DIR / "mod_07_pruebas_supuestos.csv", header=["valor"])
+        out(7, "pruebas_supuestos"), header=["valor"])
 
-    # --- Errores del reducido: entrenamiento, validación y modelo nulo --------
+    # --- Errores: entrenamiento, validación y modelo nulo ----------------------
     # Error = observado − predicho (positivo = el modelo subestima la LGD).
     # Modelo nulo: predecir siempre la LGD promedio de entrenamiento.
     e_tr = train["lgd"] - m_r.fittedvalues
@@ -189,8 +214,8 @@ def main():
     # R² fuera de muestra: 1 − MSE del modelo / MSE del modelo nulo, en validación
     err["r2_fuera_de_muestra"] = np.nan
     err.loc["validacion", "r2_fuera_de_muestra"] = 1 - (e_va ** 2).mean() / (e_nulo ** 2).mean()
-    err.round(4).to_csv(TAB_DIR / "mod_08_errores.csv")
-    print("\nErrores (reducido):\n", err.round(4).to_string())
+    err.round(4).to_csv(out(8, "errores"))
+    print(f"\nErrores ({prefijo}):\n", err.round(4).to_string())
 
     # Error medio por año de liquidación, en ambos tramos
     por_anio = []
@@ -200,14 +225,14 @@ def main():
              .reset_index())
         t.insert(0, "tramo", tramo)
         por_anio.append(t)
-    pd.concat(por_anio).round(4).to_csv(TAB_DIR / "mod_09_error_por_anio.csv", index=False)
+    pd.concat(por_anio).round(4).to_csv(out(9, "error_por_anio"), index=False)
 
     # Errores estándar robustos (HC3): ¿algún coeficiente cambia de significancia al 5 %?
-    m_hc3 = smf.ols(formula(reducido_b), data=train).fit(cov_type="HC3")
+    m_hc3 = smf.ols(f, data=train).fit(cov_type="HC3")
     hc3 = pd.DataFrame({"estimacion": m_r.params, "ee_clasico": m_r.bse, "p_clasico": m_r.pvalues,
                         "ee_hc3": m_hc3.bse, "p_hc3": m_hc3.pvalues})
     hc3["cambia_significancia_5pct"] = (hc3["p_clasico"] < 0.05) != (hc3["p_hc3"] < 0.05)
-    hc3.round(5).to_csv(TAB_DIR / "mod_10_errores_robustos_hc3.csv")
+    hc3.round(5).to_csv(out(10, "errores_robustos_hc3"))
     print("Coeficientes que cambian de significancia con HC3:",
           int(hc3["cambia_significancia_5pct"].sum()))
 
@@ -216,9 +241,9 @@ def main():
     var_res = (pd.DataFrame({"quintil_ajustado": quintil, "residuo": m_r.resid})
                .groupby("quintil_ajustado", observed=True)["residuo"]
                .agg(n="size", desv_est="std").reset_index())
-    var_res.round(4).to_csv(TAB_DIR / "mod_11_varianza_residuos.csv", index=False)
+    var_res.round(4).to_csv(out(11, "varianza_residuos"), index=False)
 
-    # --- Figura 2: diagnóstico del reducido ------------------------------------
+    # --- Figura de diagnóstico --------------------------------------------------
     fig, axes = plt.subplots(1, 4, figsize=(11, 2.9))
     ajust, res = m_r.fittedvalues, m_r.resid
 
@@ -257,7 +282,8 @@ def main():
     tam = 3 + 150 * train["cook"] / train["cook"].max()  # tamaño proporcional a Cook
     ax.scatter(train["h"], train["r_est"], s=tam, color=COLORS["train"], alpha=0.35, linewidths=0, rasterized=True)
     ax.scatter(train.loc[train["atipico_lgd"], "h"], train.loc[train["atipico_lgd"], "r_est"], s=14,
-               facecolors="none", edgecolors=INK, linewidths=0.7, label="LGD atípica (21)")
+               facecolors="none", edgecolors=INK, linewidths=0.7,
+               label=f"LGD atípica ({int(train['atipico_lgd'].sum())})")
     ax.axvline(umbral_h, color=INK_2, linestyle="--", linewidth=0.7)
     for y0 in (-3, 3):
         ax.axhline(y0, color=INK_2, linestyle=":", linewidth=0.7)
@@ -270,12 +296,76 @@ def main():
     fig.tight_layout(w_pad=1.2)
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
-        fig.savefig(FIG_DIR / f"figura2.{ext}", dpi=150)
-    dest = ROOT / "informe" / "avance" / "figuras"
-    dest.mkdir(parents=True, exist_ok=True)
-    fig.savefig(dest / "figura2.pdf", bbox_inches="tight")
+        fig.savefig(FIG_DIR / f"{figura}.{ext}", dpi=150)
+    if copia_informe:
+        copia_informe.mkdir(parents=True, exist_ok=True)
+        fig.savefig(copia_informe / f"{figura}.pdf", bbox_inches="tight")
     plt.close(fig)
-    print("\nFigura 2: outputs/figures/figura2.png / .pdf y informe/avance/figuras/figura2.pdf")
+    print(f"\nFigura: outputs/figures/{figura}.png / .pdf")
+    return m_r
+
+
+def resumen_modelo(df, m, nombre):
+    """Una fila con tamaño, ajuste y error de validación de un modelo ajustado"""
+    valid = df[df["split"] == "valid"]
+    e = valid["lgd"] - m.predict(valid)
+    return {"modelo": nombre, "parametros": int(m.df_model + 1), "r2": m.rsquared,
+            "r2_ajustado": m.rsquared_adj, "aic": m.aic, "bic": m.bic,
+            "F_global": m.fvalue, "p_F_global": m.f_pvalue,
+            "rmse_valid": np.sqrt((e ** 2).mean()), "mae_valid": e.abs().mean()}
+
+
+def hito2(df):
+    """Reproduce el Hito 2: Tabla 2 (completo vs. reducido) y diagnóstico del reducido (mod_*, Figura 2)"""
+    train = df[df["split"] == "train"]
+    completo_b = list(BLOQUES)
+    reducido_b = [b for b in completo_b if b not in FUERA_REDUCIDO]
+    m_c = smf.ols(formula(completo_b), data=train).fit()
+    m_r = smf.ols(formula(reducido_b), data=train).fit()
+
+    # --- Tabla 2: comparación ------------------------------------------------
+    F, p_F, _ = m_c.compare_f_test(m_r)
+    tab = pd.DataFrame([resumen_modelo(df, m_c, "Completo"), resumen_modelo(df, m_r, "Reducido")])
+    tab["F_reducido_vs_completo"] = [np.nan, F]
+    tab["p_F_reducido_vs_completo"] = [np.nan, p_F]
+    TAB_DIR.mkdir(parents=True, exist_ok=True)
+    tab.round(4).to_csv(TAB_DIR / "mod_01_comparacion.csv", index=False)
+    print("Tabla 2:\n", tab.round(4).to_string(index=False))
+
+    diagnosticar(df, formula(reducido_b), {b: BLOQUES[b] for b in reducido_b}, prefijo="mod",
+                 figura="figura2", copia_informe=ROOT / "informe" / "avance" / "figuras")
+
+
+def final(df, f=None, bloques=None, prefijo="final", figura="final_diagnostico"):
+    """Diagnóstico y validación del modelo final (o de cualquier fórmula) + resumen frente al reducido"""
+    train = df[df["split"] == "train"]
+    if f is None:
+        f, bloques = formula(MODELO_FINAL), MODELO_FINAL
+    m_f = diagnosticar(df, f, bloques, prefijo=prefijo, figura=figura)
+    m_r = smf.ols(formula([b for b in BLOQUES if b not in FUERA_REDUCIDO]), data=train).fit()
+    tab = pd.DataFrame([resumen_modelo(df, m_r, "Reducido (Hito 2)"), resumen_modelo(df, m_f, prefijo)])
+    F, p_F, _ = m_f.compare_f_test(m_r) if m_f.df_model > m_r.df_model else (np.nan, np.nan, 0)
+    tab["F_vs_reducido"] = [np.nan, F]
+    tab["p_F_vs_reducido"] = [np.nan, p_F]
+    tab.round(4).to_csv(TAB_DIR / f"{prefijo}_01_comparacion.csv", index=False)
+    print(f"\nResumen ({prefijo} vs. reducido):\n", tab.round(4).to_string(index=False))
+    return m_f
+
+
+def main():
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--final", action="store_true", help="diagnosticar el modelo final (MODELO_FINAL)")
+    ap.add_argument("--formula", help='fórmula cualquiera, p. ej. "lgd ~ ltv + np.log(orig_upb)"')
+    ap.add_argument("--prefijo", default="otro", help="prefijo de las salidas cuando se usa --formula")
+    args = ap.parse_args()
+    df = cargar()
+    if args.formula:
+        final(df, f=args.formula, prefijo=args.prefijo, figura=f"{args.prefijo}_diagnostico")
+    elif args.final:
+        final(df)
+    else:
+        hito2(df)
 
 
 if __name__ == "__main__":

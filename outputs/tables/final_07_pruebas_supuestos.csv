@@ -1,0 +1,7 @@
+,valor
+breusch_pagan_LM,160.55021
+breusch_pagan_p,0.0
+jarque_bera,124.21881
+jarque_bera_p,0.0
+asimetria_resid,0.04995
+curtosis_exceso_resid,0.96724
