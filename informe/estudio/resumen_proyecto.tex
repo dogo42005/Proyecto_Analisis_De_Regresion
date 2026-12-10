@@ -1,0 +1,446 @@
+% Resumen del proyecto para estudiar (no es una entrega).
+% Compilar desde esta carpeta: pdflatex resumen_proyecto.tex (dos veces).
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../../outputs/figures/}{../../outputs/figures/poster/}}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+
+\definecolor{azul}{HTML}{2a78d6}
+\definecolor{naranjo}{HTML}{eb6834}
+\definecolor{tinta}{HTML}{52514e}
+
+% Caja "En simple": la idea clave de cada sección
+\newtcolorbox{simple}{breakable,colback=azul!6,colframe=azul,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,title=En simple}
+% Caja de advertencia
+\newtcolorbox{ojo}{colback=naranjo!7,colframe=naranjo,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,title=Ojo}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\color{tinta}Proyecto LGD · resumen para estudiar}
+\rhead{\small\color{tinta}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Qué hemos hecho en el proyecto}\\[4pt]
+  {\large Pérdida dado el incumplimiento (LGD) en hipotecas de 2007}\\[4pt]
+  {\color{tinta}EYP2307 Análisis de Regresión · Diego Olivares, Amelie Ramírez, Enzo Balboni y Joaquín Ortuzar}\\[2pt]
+  {\small\color{tinta}Resumen de estudio al 9 de diciembre de 2026. No es una entrega: es para preparar la defensa.}
+\end{center}
+
+\tableofcontents
+
+% =====================================================================
+\section{El proyecto en una página}
+
+\textbf{La pregunta.} ¿Qué características de un crédito hipotecario, conocidas \emph{al momento de
+otorgarlo}, explican cuánto se pierde cuando el deudor deja de pagar?
+
+\textbf{Qué es la LGD.} Cuando un deudor no paga, el banco se queda con la casa y la vende. Si lo
+que recupera no alcanza a cubrir la deuda, la diferencia es la pérdida. La LGD (\emph{Loss Given
+Default}) es esa pérdida como fracción de lo que se debía:
+\[
+  \text{LGD} = \frac{\text{pérdida}}{\text{saldo adeudado al cierre}}
+\]
+
+\begin{simple}
+Alguien debía \$180.000. La casa se vende en \$120.000, el seguro paga \$10.000, hay \$15.000 de
+gastos y \$5.000 de intereses atrasados. Pérdida $= 180.000 + 5.000 + 15.000 - 120.000 - 10.000 =
+70.000$, así que la LGD es $70.000 / 180.000 = 0{,}39$: se perdió el 39\,\% de la deuda.
+\begin{itemize}
+  \item \textbf{LGD mayor que 1:} los gastos superan lo recuperado; se pierde más que la deuda.
+  \item \textbf{LGD negativa:} se recupera más que la deuda; hay ganancia.
+\end{itemize}
+\end{simple}
+
+\textbf{Los datos.} Freddie Mac (una agencia que compra hipotecas en EE.\,UU.) publica una muestra
+de 50.000 créditos originados en 2007, justo antes de la crisis subprime, con su historia mensual
+hasta marzo de 2026. Por la crisis, muchos terminaron en pérdida: eso nos da suficientes casos.
+
+\textbf{Las entregas.}
+
+\begin{center}
+\begin{tabular}{lll}
+  \toprule
+  Hito & Fecha & Estado \\
+  \midrule
+  1. Propuesta (1 página) & 23 oct & Entregado y aprobado \\
+  2. Avance (2 páginas) & 16 nov & Entregado: \textbf{cumplido} \\
+  3. Póster A0 + defensa oral & 15 dic, 08:20 & En curso \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{El camino completo}, que es el mismo que pide el curso:
+
+\begin{center}
+\begin{tikzpicture}[node distance=4mm,
+  caja/.style={draw=azul,fill=azul!8,rounded corners=2pt,minimum height=9mm,
+    text width=21mm,align=center,font=\small},
+  flecha/.style={-{Stealth[length=2mm]},thick,color=tinta}]
+  \node[caja] (a) {Datos y limpieza};
+  \node[caja,right=of a] (b) {Análisis exploratorio};
+  \node[caja,right=of b] (c) {Transfor\-maciones};
+  \node[caja,right=of c] (d) {Modelos y selección};
+  \node[caja,right=of d] (e) {Diagnóstico y validación};
+  \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[flecha] (\x) -- (\y);
+\end{tikzpicture}
+\end{center}
+
+% =====================================================================
+\section{Datos y limpieza}
+
+Freddie Mac entrega dos archivos: uno con los datos de \textbf{originación} (una fila por crédito:
+puntaje, monto, tasa, etc.) y otro con el \textbf{desempeño mensual} (unos 3 millones de filas). Se
+unieron por el identificador del crédito y, de cada uno, se tomó su última fila, que es la del cierre.
+
+\textbf{De 50.000 créditos a 3.956} (Tabla~\ref{tab:flujo}):
+
+\begin{table}[H]
+\centering
+\caption{Flujo muestral: cuántos créditos quedan en cada paso.}
+\label{tab:flujo}
+\begin{tabular}{lrr}
+  \toprule
+  Paso & Quedan & Salen \\
+  \midrule
+  Créditos en la muestra 2007 & 50.000 & --- \\
+  Terminaron en venta con pérdida (códigos 02, 03, 09, 15) & 4.484 & 45.516 \\
+  Con la pérdida informada por Freddie Mac & 4.043 & 441 \\
+  Sin datos faltantes en los predictores & 3.960 & 83 \\
+  Con región asignada (sin Puerto Rico) & 3.956 & 4 \\
+  \midrule
+  \quad Entrenamiento: liquidados entre 2008 y 2014 & 3.153 & --- \\
+  \quad Validación: liquidados entre 2015 y 2025 & 803 & --- \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Decisiones de limpieza} (todas anotadas en \texttt{cleaning\_log.md}):
+\begin{itemize}
+  \item \textbf{Códigos de ``no disponible''} (como 9999 en el puntaje o 999 en el DTI) se pasaron a vacío.
+  \item \textbf{83 créditos sin DTI o sin puntaje} se sacaron. Ojo: según la guía, el código 999 del
+        DTI también significa ``DTI mayor que 65\,\%'', así que podrían ser los deudores más endeudados.
+        Se comparó su LGD con la del resto y es muy parecida (sección~\ref{sec:eda}).
+  \item \textbf{4 de Puerto Rico} se sacaron porque no pertenece a ninguna región censal.
+  \item \textbf{51 estados se agruparon en 9 regiones censales}, y se juntaron niveles con muy pocos
+        casos (por ejemplo, los canales de originación B, C y T en ``terceros'').
+  \item \textbf{No se sacaron las LGD menores que 0 ni mayores que 1}: son pérdidas reales, porque
+        calzan con la fórmula oficial en el 100\,\% de los casos.
+\end{itemize}
+
+\begin{simple}
+\textbf{Partición 80/20 por tiempo.} El modelo se ajusta con los créditos liquidados hasta 2014
+(entrenamiento, 80\,\%) y se prueba con los liquidados desde 2015 (validación, 20\,\%). Es como
+estudiar con pruebas antiguas y rendir una prueba nueva. El curso exige que la validación sea el
+tramo más reciente.
+\end{simple}
+
+\textbf{Fuga de información.} Solo se usan variables conocidas \emph{al dar el crédito}. No se usan
+el precio de venta, los gastos ni la fecha de liquidación: los primeros son parte de la fórmula de la
+pérdida, y la fecha no se conoce al originar el crédito (el profesor lo confirmó).
+
+% =====================================================================
+\section{Análisis exploratorio}\label{sec:eda}
+
+Todas las decisiones se tomaron mirando \textbf{solo el entrenamiento}, para que la validación siga
+siendo una prueba limpia. En los gráficos, \textcolor{azul}{\textbf{azul}} es entrenamiento y
+\textcolor{naranjo}{\textbf{naranja}} es validación.
+
+\subsection{Cómo se reparte la LGD}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{poster_eda_1_distribucion_lgd.png}
+\caption{Distribución de la LGD por tramo. Las líneas punteadas marcan 0 y 1.}
+\end{figure}
+
+\begin{itemize}
+  \item La LGD tiene \textbf{cola hacia la derecha}: media 0,541 y mediana 0,522. La mitad central
+        de los créditos pierde entre el 31\,\% y el 75\,\% de la deuda.
+  \item El 1,9\,\% tiene LGD negativa y el 8,3\,\% mayor que 1.
+  \item La \textbf{validación es más dispersa} que el entrenamiento (desviación estándar 0,40 frente
+        a 0,30) y tiene más del doble de casos sobre 1 (14,9\,\% frente a 6,6\,\%). Por eso se
+        esperaba un error mayor en validación.
+\end{itemize}
+
+\subsection{Factores: qué grupos pierden más}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{poster_eda_3_factores.png}
+\caption{LGD por ocupación, propósito y número de unidades. La línea negra de cada caja es la mediana.}
+\end{figure}
+
+\begin{simple}
+\textbf{Cómo leer una caja:} la línea negra es la mediana; la caja contiene el 50\,\% central de los
+créditos; los ``bigotes'' llegan a los valores más alejados que no son extremos.
+\end{simple}
+
+En entrenamiento, la LGD mediana es mayor en créditos de \textbf{inversión} (0,745 frente a 0,495 en
+vivienda principal), en \textbf{refinanciamientos con retiro de efectivo} (0,618 frente a 0,391 en
+compra) y en \textbf{viviendas de 2 a 4 unidades} (0,761 frente a 0,512). Los créditos de primera
+vivienda tienen una LGD mediana menor (0,395 frente a 0,536).
+
+\subsection{Correlaciones: qué variables se parecen entre sí}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\linewidth]{poster_eda_4_correlaciones.png}
+\caption{Correlaciones de Pearson en entrenamiento. Rojo: positiva; azul: negativa.}
+\end{figure}
+
+\begin{itemize}
+  \item La correlación mide qué tan bien una \textbf{recta} describe la relación entre dos variables
+        (de $-1$ a $1$). Las de la LGD con cada predictor son débiles a moderadas: las mayores son
+        el seguro ($-0{,}33$) y el monto ($-0{,}31$).
+  \item El \textbf{LTV} (cuánto se prestó respecto del valor de la casa) está muy correlacionado con
+        el \textbf{CLTV} (0,85) y con el \textbf{seguro} (0,77). Si se ponen juntos en el modelo, es
+        difícil separar el efecto de cada uno: eso es la \textbf{multicolinealidad}. Por eso se usa
+        el LTV y no el CLTV.
+\end{itemize}
+
+\subsection{Créditos atípicos y créditos sin DTI}
+
+\begin{itemize}
+  \item \textbf{21 créditos (0,7\,\%) tienen una LGD atípica} según la regla del boxplot. Son
+        pérdidas reales y se mantienen. Los más altos son créditos de montos bajos.
+  \item \textbf{Los 81 créditos sin DTI} tienen una LGD muy parecida al resto (las pruebas de Welch y
+        de Mann-Whitney no muestran diferencia, $p \geq 0{,}75$). Sacarlos casi no cambia la LGD
+        promedio (0,5413 con ellos y 0,5415 sin ellos).
+\end{itemize}
+
+% =====================================================================
+\section{Transformaciones}
+
+Una \textbf{transformación} cambia la escala de una variable (por ejemplo, usar el logaritmo) para
+que su relación con la respuesta se parezca más a una recta, que es lo que supone la regresión.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{poster_eda_2_monto_log.png}
+\caption{LGD contra el monto en escala original y logarítmica (entrenamiento). La línea negra
+(LOWESS) es la tendencia suavizada.}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Monto $\rightarrow$ log(monto).} La LGD baja con el monto, sobre todo en montos chicos.
+        Con el logaritmo la tendencia es la más cercana a una recta ($r = -0{,}36$ frente a
+        $-0{,}31$). Box-Cox ($\lambda = 0{,}35$) deja el monto más simétrico, pero el log da una
+        relación igual de lineal y es más fácil de interpretar.
+  \item \textbf{Seguro hipotecario.} Vale 0 en dos tercios de los créditos, y $\log(0)$ no existe.
+        Por eso entra con dos términos: una indicadora de tener seguro y el porcentaje de cobertura.
+  \item \textbf{LTV.} Su relación con la LGD tiene \textbf{forma de loma}: sube hasta 70--80\,\% y
+        después baja (figura siguiente). Ni log ni Box-Cox pueden enderezar una loma, porque solo
+        estiran el eje. Esto es justo lo que el profesor pidió modelar en el Hito 3.
+  \item \textbf{El resto} (puntaje, tasa, DTI) queda en escala original: transformarlos no cambia su
+        relación con la LGD.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{eda_05_transformaciones_ltv_cltv.png}
+\caption{LGD contra LTV y CLTV, en escala original y con Box-Cox: la loma no desaparece.}
+\end{figure}
+
+% =====================================================================
+\section{Modelos y selección}
+
+\begin{simple}
+\textbf{Regresión lineal (OLS):} busca la combinación de predictores que mejor predice la LGD, en el
+sentido de que la suma de los errores al cuadrado sea lo más chica posible. Cada coeficiente dice
+cuánto cambia la LGD promedio cuando ese predictor sube en una unidad y el resto queda fijo.
+\end{simple}
+
+\textbf{Qué se hizo en el Hito 2:}
+\begin{itemize}
+  \item \textbf{Modelo completo:} 14 grupos de predictores (log del monto, LTV, seguro, tasa,
+        puntaje, DTI, propósito, ocupación, región, unidades, primer comprador, número de deudores,
+        tipo de propiedad y canal).
+  \item \textbf{Búsqueda de todos los subconjuntos:} se probaron las 16.384 combinaciones posibles
+        de esos 14 grupos y se compararon con AIC y BIC.
+  \item \textbf{Modelo reducido:} el completo sin DTI ni primer comprador. Fue el único entre los
+        tres mejores por AIC y por BIC a la vez.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Comparación de los dos modelos del Hito 2.}
+\begin{tabular}{lcccccc}
+  \toprule
+  Modelo & Parámetros & $R^2$ ajustado & AIC & BIC & RMSE val. & MAE val. \\
+  \midrule
+  Completo & 27 & 0,371 & $-59{,}1$ & 104,4 & 0,359 & 0,278 \\
+  Reducido & 25 & 0,371 & $-58{,}8$ & 92,6 & 0,359 & 0,278 \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Cómo leer la tabla:}
+\begin{itemize}
+  \item \textbf{$R^2$ ajustado:} qué parte de la variación de la LGD explica el modelo (37\,\%),
+        castigando el agregar variables.
+  \item \textbf{AIC y BIC:} premian el buen ajuste y castigan la complejidad; \emph{menor es mejor}.
+        El BIC castiga más fuerte, y prefiere claramente al reducido; el AIC casi no distingue.
+  \item \textbf{Prueba F:} pregunta si las dos variables que se sacaron (DTI y primer comprador)
+        aportan algo. Resultado: $F = 2{,}13$, $p = 0{,}12$. Como $p > 0{,}05$, no hay evidencia de
+        que aporten, así que se prefiere el modelo más simple.
+\end{itemize}
+
+\begin{ojo}
+Como el reducido se eligió después de probar 16.384 modelos, su valor $p$ es optimista (sesgo de
+selección). Además, el profesor observó que completo y reducido son casi iguales y ``como
+competidores aportan poco''. Para el póster hay que comparar el reducido lineal contra el reducido
+con la forma de loma del LTV (sección~\ref{sec:viene}).
+\end{ojo}
+
+% =====================================================================
+\section{Diagnóstico del modelo}
+
+El diagnóstico revisa si se cumplen los supuestos de la regresión y si hay créditos que distorsionen
+el ajuste.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figura2.png}
+\caption{Diagnóstico del modelo reducido (entrenamiento).}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{(a) Residuos contra ajustados.} Un residuo es la diferencia entre la LGD real y la
+        predicha. La tendencia es plana: la \textbf{linealidad global está bien}. Pero la
+        \textbf{varianza crece un poco} con el valor ajustado (la prueba de Breusch-Pagan lo
+        confirma). Con errores estándar robustos (HC3), ningún coeficiente cambia de significancia.
+  \item \textbf{(b) QQ-plot.} Compara los residuos con una normal. Siguen la recta en el centro, con
+        \textbf{colas algo más pesadas}; con 3.153 créditos no es grave.
+  \item \textbf{(c) Residuos en el tiempo.} El modelo \textbf{sobreestima la LGD de 2008--2009}
+        (residuo medio $-0{,}19$ y $-0{,}10$).
+  \item \textbf{(d) Influencia.} Ningún crédito mueve el ajuste por sí solo (la distancia de Cook
+        máxima es 0,024, muy lejos de 1). Al sacar las 21 LGD atípicas, los coeficientes casi no
+        cambian. \textbf{No hay multicolinealidad grave}: el GVIF máximo es 2,88, del LTV.
+\end{itemize}
+
+\begin{simple}
+\textbf{Apalancamiento} indica si un crédito \emph{podría} mover el ajuste (tiene una combinación
+rara de predictores). \textbf{Distancia de Cook} indica si \emph{efectivamente} lo mueve.
+\end{simple}
+
+% =====================================================================
+\section{Validación}
+
+Se usó el modelo ajustado con 2008--2014 para predecir los 803 créditos de 2015--2025.
+
+\begin{table}[H]
+\centering
+\caption{Errores del modelo reducido. El ``modelo nulo'' predice siempre la LGD promedio.}
+\begin{tabular}{lccc}
+  \toprule
+  & RMSE & MAE & Error medio \\
+  \midrule
+  Entrenamiento & 0,238 & 0,187 & 0,000 \\
+  Validación & 0,359 & 0,278 & $+0{,}013$ \\
+  Modelo nulo, en validación & 0,405 & 0,315 & $+0{,}055$ \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{RMSE y MAE} miden el error típico de predicción. El RMSE eleva los errores al
+        cuadrado, así que pesa más los casos extremos.
+  \item El error en validación es \textbf{mayor que en entrenamiento}, como se esperaba por la mayor
+        dispersión de la LGD reciente; pero el modelo \textbf{supera al modelo nulo}. Explica cerca del
+        22\,\% de la variabilidad fuera de muestra.
+  \item El \textbf{sesgo cambia en el tiempo}: el modelo subestima en 2015--2016 (el 59\,\% de la
+        validación) y sobreestima desde 2018.
+\end{itemize}
+
+El profesor dijo que el sesgo en el tiempo y la mayor dispersión en validación son la
+\textbf{limitación principal}, que no tienen solución con variables de originación y que basta con
+declararlas.
+
+% =====================================================================
+\section{Lo que viene: el póster del 15 de diciembre}\label{sec:viene}
+
+\textbf{Observaciones del profesor al Hito 2 (cumplido):}
+\begin{enumerate}
+  \item El avance tiene todo lo pedido.
+  \item El LTV tiene forma de loma y el modelo lo trata como recta: probar un término cuadrático
+        (LTV$^2$) o LTV por tramos (hasta 80\,\% y sobre 80\,\%), con interacción con el seguro.
+  \item Completo y reducido aportan poco como competidores: comparar el reducido lineal contra el
+        reducido con la no linealidad del LTV o con una interacción (ocupación $\times$ LTV).
+  \item Declarar el sesgo temporal como limitación; no usar la fecha de liquidación.
+\end{enumerate}
+
+\begin{ojo}
+En estos datos, ``LTV sobre 80\,\%'' y ``tener seguro'' son casi la misma variable: con LTV hasta 80\,\%
+ningún crédito tiene seguro (0 de 2.058), y sobre 80\,\% casi todos lo tienen (1.082 de 1.095).
+Una indicadora de tramo junto a la de seguro sería casi perfectamente colineal. Conviene modelar el
+tramo como un \emph{cambio de pendiente} desde 80\,\% o usar LTV$^2$.
+\end{ojo}
+
+\textbf{Roles del Hito 3:}
+\begin{center}
+\begin{tabular}{lp{11cm}}
+  \toprule
+  Rol & Tarea \\
+  \midrule
+  1. Modelos & Modelos con la no linealidad del LTV; comparación; modelo final e interpretación de coeficientes. \\
+  2. Diagnóstico & Diagnóstico y validación del modelo final; sección de limitaciones. \\
+  3. Póster & Gráfico del LTV por tramos; armar el póster en Canva; imprimir y subir a Canvas. \\
+  4. Datos y EDA & Figuras del EDA para el póster (listas); sección de motivación, datos y EDA; declaración de uso de IA. \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Calendario:} jueves 10, el grupo confirma el modelo final; viernes 11, primer borrador y
+declaración de IA; sábado 12, revisión; domingo 13, PDF cerrado; lunes 14, impresión y ensayo;
+martes 15 a las 08:20, presentación.
+
+% =====================================================================
+\section{Glosario rápido}
+
+\begin{description}[style=nextline,leftmargin=0pt,font=\bfseries]
+  \item[LTV] Monto del préstamo dividido por el valor de la casa. LTV de 80\,\% = se prestó el 80\,\% del valor.
+  \item[CLTV] Como el LTV, pero sumando todos los créditos sobre la casa (incluye segundos créditos).
+  \item[DTI] Parte del ingreso del deudor que se va en pagar deudas.
+  \item[Seguro hipotecario] Seguro que paga parte de la pérdida; se exige cuando el LTV supera el 80\,\%.
+  \item[Entrenamiento y validación] Datos para ajustar el modelo y datos para probarlo, separados por fecha.
+  \item[Fuga de información] Usar como predictor algo que no se conocería al momento de predecir.
+  \item[LOWESS] Curva suavizada que muestra la tendencia sin suponer una recta.
+  \item[Box-Cox] Familia de transformaciones que elige la potencia que mejor simetriza una variable.
+  \item[Prueba F] Compara dos modelos anidados: ¿aportan algo las variables que se agregan?
+  \item[AIC y BIC] Criterios para comparar modelos: premian el ajuste y castigan la complejidad.
+  \item[Residuo] LGD real menos LGD predicha.
+  \item[VIF y GVIF] Miden cuánto se infla la incertidumbre de un coeficiente por multicolinealidad.
+  \item[Distancia de Cook] Cuánto cambia el ajuste si se saca un crédito.
+  \item[RMSE y MAE] Error típico de predicción; el RMSE pesa más los errores grandes.
+\end{description}
+
+\begin{ojo}
+\textbf{Uso de IA.} Este resumen lo armó Claude Code a partir de los archivos del repositorio
+(\texttt{cleaning\_log.md}, \texttt{informe/decisiones.md}, los reportes de rol y las tablas de
+\texttt{outputs/}). Reúne decisiones e interpretaciones que ya escribió y aprobó el grupo, y explica
+conceptos; no agrega análisis nuevo. Es material de estudio y debe declararse si se usa.
+\end{ojo}
+
+\end{document}
