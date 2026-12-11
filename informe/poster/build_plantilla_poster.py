@@ -25,14 +25,14 @@ pdfmetrics.registerFont(TTFont("SI", D + "DejaVuSans-Oblique.ttf"))
 pdfmetrics.registerFont(TTFont("SBI", D + "DejaVuSans-BoldOblique.ttf"))
 pdfmetrics.registerFontFamily("S", normal="S", bold="SB", italic="SI", boldItalic="SBI")
 
-# paleta (verdes y teal)
-OSC = colors.HexColor("#1E5A43")     # verde oscuro: títulos y bloques fuertes
-VERDE = colors.HexColor("#2F7D62")
-TEAL = colors.HexColor("#2A7F6B")
-MENTA = colors.HexColor("#3E8E76")
-SUAVE = colors.HexColor("#EEF7F3")
-MENTA2 = colors.HexColor("#D3EDE3")
-GRISF = colors.HexColor("#F6F8F7")
+# paleta azul navy (apta para impresión)
+OSC = colors.HexColor("#1B2F4E")     # azul navy: títulos y barras
+VERDE = colors.HexColor("#2F5D8A")
+TEAL = colors.HexColor("#2F5D8A")
+MENTA = colors.HexColor("#2F5D8A")
+SUAVE = colors.HexColor("#EEF3F9")
+MENTA2 = colors.HexColor("#FBE7C2")
+GRISF = colors.HexColor("#F5F7FA")
 BLANCO = colors.white
 PH = colors.HexColor("#FFF3D1")      # recuadro de texto pendiente
 PHB = colors.HexColor("#C98A1B")
@@ -53,8 +53,8 @@ def estilos(color_txt):
     }
 
 
-OSCURO_TXT = estilos(colors.HexColor("#173A2E"))
-CLARO_TXT = estilos(colors.HexColor("#173A2E"))
+OSCURO_TXT = estilos(colors.HexColor("#1A1A1A"))
+CLARO_TXT = estilos(colors.HexColor("#1A1A1A"))
 ph_st = ParagraphStyle("ph", fontName="SI", fontSize=22, leading=29, textColor=colors.HexColor("#6B4A0E"))
 celda = ParagraphStyle("t", fontName="S", fontSize=20, leading=25)
 celdab = ParagraphStyle("tb", fontName="SB", fontSize=20, leading=25, textColor=BLANCO)
@@ -81,11 +81,11 @@ def tabla(filas, anchos, total, resaltar=None):
     data = [[Paragraph(str(c), celdab if i == 0 else celda) for c in f] for i, f in enumerate(filas)]
     t = Table(data, colWidths=[a * total for a in anchos])
     est = [("BACKGROUND", (0, 0), (-1, 0), OSC), ("BACKGROUND", (0, 1), (-1, -1), BLANCO),
-           ("LINEBELOW", (0, 0), (-1, -1), 0.8, colors.HexColor("#B5CFC5")),
+           ("LINEBELOW", (0, 0), (-1, -1), 0.8, colors.HexColor("#C3CFDD")),
            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 4),
            ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]
     for i in range(2, len(filas), 2):
-        est.append(("BACKGROUND", (0, i), (-1, i), colors.HexColor("#EEF7F3")))
+        est.append(("BACKGROUND", (0, i), (-1, i), colors.HexColor("#EEF3F9")))
     if resaltar:
         est.append(("BACKGROUND", (0, resaltar), (-1, resaltar), MENTA2))
     t.setStyle(TableStyle(est))
@@ -193,7 +193,7 @@ for k, nom in [("entrenamiento", "Entren."), ("validacion", "Validación"), ("nu
 
 # ---------- lienzo (v3: más espacio a modelo final y validación) ----------
 c = canvas.Canvas(OUT, pagesize=(W, H))
-c.setTitle("Plantilla base póster LGD (v4, para impresión)")
+c.setTitle("Plantilla base póster LGD (v5, azul navy)")
 c.setFillColor(BLANCO)
 c.rect(0, 0, W, H, fill=1, stroke=0)
 IW = W - 2 * M
@@ -270,7 +270,7 @@ items = [
 tonos = [OSC, VERDE, TEAL, VERDE]
 hi = (hB - 3 * 4 * mm) / 4
 yy = y
-st = ParagraphStyle("it", fontName="S", fontSize=21, leading=27, textColor=colors.HexColor("#173A2E"))
+st = ParagraphStyle("it", fontName="S", fontSize=21, leading=27, textColor=colors.HexColor("#1A1A1A"))
 for i, ((tit, txt), col) in enumerate(zip(items, tonos)):
     c.setFillColor(SUAVE)
     c.rect(xr, yy - hi, wr, hi, fill=1, stroke=0)
