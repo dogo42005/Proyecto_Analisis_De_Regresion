@@ -140,6 +140,37 @@ def figura_efecto(df, fits, ruta=None):
     return fig
 
 
+def figura_efecto_final(df, m, ruta=None):
+    """Efecto parcial del LTV en el modelo final (M1) con IC 95 %, centrado en LTV = 80"""
+    x = np.linspace(df["ltv"].min(), df["ltv"].max(), 200)
+    b = m.params[["ltv", "I(ltv ** 2)"]].values
+    V = m.cov_params().loc[["ltv", "I(ltv ** 2)"], ["ltv", "I(ltv ** 2)"]].values
+    X = np.column_stack([x - QUIEBRE, x ** 2 - QUIEBRE ** 2])  # diferencias respecto de LTV = 80
+    efecto = X @ b
+    ee = np.sqrt(np.einsum("ij,jk,ik->i", X, V, X))  # error estándar de cada punto de la curva
+    vert = -b[0] / (2 * b[1])
+    fig, ax = plt.subplots(figsize=(5.2, 3.3))
+    ax.fill_between(x, efecto - 1.96 * ee, efecto + 1.96 * ee, color=M.COLORS["train"], alpha=0.2,
+                    linewidth=0, label="IC 95 %")
+    ax.plot(x, efecto, color=M.COLORS["train"], linewidth=2.2, label="M1 (LTV + LTV²)")
+    ax.axhline(0, color=M.INK_2, linewidth=0.6)
+    ax.axvline(QUIEBRE, color=M.INK_2, linestyle=":", linewidth=0.8)
+    ax.text(QUIEBRE, ax.get_ylim()[0], "se exige seguro desde LTV 80 % ", va="bottom", ha="right", fontsize=8, color=M.INK_2)
+    if x.min() <= vert <= x.max():
+        ax.axvline(vert, color=M.INK_2, linestyle="--", linewidth=0.6)
+    ax.set_xlabel("LTV (%)")
+    ax.set_ylabel("Cambio en la LGD respecto de LTV = 80")
+    ax.set_title("Efecto parcial del LTV en el modelo final (resto constante)", loc="left")
+    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    M.coma_ejes(ax)
+    fig.tight_layout()
+    if ruta:
+        for ext in ("png", "pdf"):
+            fig.savefig(f"{ruta}.{ext}", dpi=200)
+    plt.close(fig)
+    return fig, vert
+
+
 def main():
     df = cargar()
     fits = ajustar(df)
@@ -149,6 +180,7 @@ def main():
     coef_ltv(fits).round(6).to_csv(TAB_DIR / "comp_02_coef_ltv.csv", index=False)
     conteos(df).to_csv(TAB_DIR / "comp_03_conteos.csv")
     figura_efecto(df, fits, FIG_DIR / "comp_efecto_ltv")
+    figura_efecto_final(df, fits["M1 + LTV²"], FIG_DIR / "final_efecto_ltv")  # figura del póster
     print(tab.round(4).to_string(index=False))
     print(f"\nVértice de la parábola (M1): LTV = {vertice(fits['M1 + LTV²']):.1f}")
 

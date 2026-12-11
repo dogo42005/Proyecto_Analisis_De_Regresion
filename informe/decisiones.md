@@ -102,7 +102,7 @@ toca la base (la prueba F exige los mismos créditos en ambos modelos).
 
 ---
 
-## Propuesta del 09-12-2026 (Hito 3, póster) — pendiente de confirmar por el grupo el jueves 10-12
+## Decisión del 10-12-2026 (Hito 3, póster) — propuesta del 09-12, confirmada por el grupo
 
 Propone: Amelie Ramírez (Rol 1). Responde a las observaciones 2 y 3 del profesor sobre el avance. Ajuste solo con
 entrenamiento (n = 3.153); validación con los 803 más recientes. Fuentes: `src/modelos_competidores.py`,
@@ -123,3 +123,12 @@ entrenamiento (n = 3.153); validación con los 803 más recientes. Fuentes: `src
 - No se agrega la fecha de liquidación (no se conoce al originar; observación 4 del profesor).
 - Diagnóstico rápido de M1 (`python src/modelos.py --final`; `outputs/tables/final_01` a `final_11`,
   `outputs/figures/final_diagnostico.png`): Agregar LTV² no empeora el diagnóstico respecto del modelo reducido: aunque LTV y LTV² están correlacionados por construcción, la multicolinealidad se mantiene en niveles similares (VIF equivalente ≈ 2,8 vs 2,88). Los problemas que persisten ya estaban presentes en el Hito 2: heterocedasticidad (Breusch-Pagan, p < 0,001), no normalidad de los residuos y 16 residuos estudentizados con |r| > 3, por lo que la inferencia debe leerse con precaución (con errores HC3 no cambia ninguna significancia). Por otro lado, la indicadora de seguro no es significativa (p = 0,64) y es inestable sin los atípicos, mientras que el porcentaje de cobertura sí lo es (p < 0,001). Esto sugiere que la información del seguro ya está contenida en el LTV y en `mi_pct`, por lo que proponemos que el grupo evalúe el jueves si mantener la indicadora.
+
+### Cierre (10-12-2026)
+
+- No hubo reunión (nadie podía). El grupo confirmó por mensaje que el modelo final del póster es **M1** tal como se propuso.
+- 11-12: se comparó M1 con y sin la indicadora de seguro (`con_seguro`), ajuste en entrenamiento: F = 0,22 (p = 0,64);
+  AIC −70,6 vs −72,4; BIC 86,9 vs 79,0; RMSE de validación 0,3595 vs 0,3594; los demás coeficientes casi no cambian.
+  En entrenamiento `con_seguro` = 1 exactamente cuando `mi_pct` > 0.
+- El grupo decidió **mantener** `con_seguro` según la decisión J (seguro como indicadora + % de cobertura). En el póster
+  se reporta como no significativa (p = 0,64) y se interpreta solo el % de cobertura.
