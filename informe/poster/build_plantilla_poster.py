@@ -172,10 +172,12 @@ err = pd.read_csv(TAB / "final_08_errores.csv", index_col=0)
 filas_comp = [["Modelo (sobre M0)", "p", "AIC", "BIC", "F vs M0 (p)", "RMSE val."]]
 for _, r in comp.iterrows():
     fp = "—" if pd.isna(r.F_vs_M0) else f"{coma(r.F_vs_M0, 2)} ({coma(r.p_vs_M0, 4)})"
+    if r.get("F_contra", "") == "M1":  # el modelo final no contiene a M0: su F es contra M1
+        fp += " vs M1"
     filas_comp.append([r.modelo, int(r.parametros), coma(r.aic, 1), coma(r.bic, 1), fp, coma(r.rmse_valid, 4)])
 
 claves = [("np.log(orig_upb)", "log(monto)"), ("ltv", "LTV"), ("I(ltv ** 2)", "LTV²"),
-          ("con_seguro", "Con seguro"), ("mi_pct", "% cobertura"),
+          ("mi_pct", "% cobertura"),  # decisión N: el modelo final ya no tiene con_seguro
           ("orig_interest_rate", "Tasa"), ("credit_score", "Puntaje")]
 filas_coef = [["Término", "β̂", "IC 95 %", "p"]]
 for k, nom in claves:
@@ -263,7 +265,7 @@ figura_suelta(c, "poster/poster_eda_2_monto_log.png", xb + wf + G, y, wf, hB,
 xr = xb + wl + G
 items = [
     ("Monto → log(monto)", "Relación más recta y coeficiente interpretable."),
-    ("Seguro → indicadora + %", "Vale 0 en 2/3 de los créditos: no admite log."),
+    ("Seguro → % de cobertura", "Vale 0 en 2/3 de los créditos: no admite log."),
     ("LTV no monótono", "Sube hasta 70–80 % y luego baja: se aborda en los modelos."),
     ("Resto en escala original", "Transformarlos no cambia su relación con la LGD."),
 ]
@@ -348,8 +350,8 @@ w1 = 290 * mm   # ecuación y tabla
 w2 = 275 * mm   # figura del efecto del LTV
 w3d = IW - w1 - w2 - 2 * PAD - 2 * G
 x1 = M + PAD
-eq = Paragraph("LGD = β₀ + β₁ log(monto) + β₂ LTV + β₃ LTV² + β₄ seguro + β₅ %seguro + β₆ tasa + "
-               "β₇ puntaje + factores + ε", ParagraphStyle("eq", parent=CLARO_TXT["body"], fontSize=21, leading=28))
+eq = Paragraph("LGD = β₀ + β₁ log(monto) + β₂ LTV + β₃ LTV² + β₄ %seguro + β₅ tasa + "
+               "β₆ puntaje + factores + ε", ParagraphStyle("eq", parent=CLARO_TXT["body"], fontSize=21, leading=28))
 flow = [eq] + tabla(filas_coef, [0.27, 0.19, 0.38, 0.16], w1) + [
     Paragraph("Factores: propósito, ocupación, división, unidades, n.º deudores, tipo de propiedad y canal. "
               "Pendiente: confirmar el modelo el jueves 10.", CLARO_TXT["cap"])]

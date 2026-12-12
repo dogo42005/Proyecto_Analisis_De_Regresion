@@ -1,27 +1,26 @@
 ,estimacion,ee_clasico,p_clasico,ee_hc3,p_hc3,cambia_significancia_5pct
-Intercept,1.58473,0.18873,0.0,0.20729,0.0,False
-"C(loan_purpose, Treatment('P'))[T.C]",0.11441,0.01194,0.0,0.01219,0.0,False
-"C(loan_purpose, Treatment('P'))[T.N]",0.06906,0.01247,0.0,0.01256,0.0,False
-"C(occupancy_status, Treatment('P'))[T.I]",0.0463,0.01626,0.00443,0.01777,0.00916,False
-"C(occupancy_status, Treatment('P'))[T.S]",0.05773,0.02001,0.00394,0.01895,0.00231,False
-"C(division, Treatment('South Atlantic'))[T.East North Central]",0.03516,0.01378,0.01076,0.01506,0.01952,False
-"C(division, Treatment('South Atlantic'))[T.East South Central]",-0.14847,0.02213,0.0,0.02527,0.0,False
-"C(division, Treatment('South Atlantic'))[T.Middle Atlantic]",-0.00678,0.02469,0.78358,0.02433,0.78049,False
-"C(division, Treatment('South Atlantic'))[T.Mountain]",-0.04209,0.01346,0.00179,0.01245,0.00072,False
-"C(division, Treatment('South Atlantic'))[T.New England]",-0.06124,0.02762,0.02665,0.02787,0.02799,False
-"C(division, Treatment('South Atlantic'))[T.Pacific]",-0.02855,0.01393,0.0405,0.01315,0.02992,False
-"C(division, Treatment('South Atlantic'))[T.West North Central]",-0.10929,0.01901,0.0,0.02036,0.0,False
-"C(division, Treatment('South Atlantic'))[T.West South Central]",-0.23449,0.02137,0.0,0.02139,0.0,False
-"C(n_units_grp, Treatment('1'))[T.2-4]",0.14841,0.03018,0.0,0.0316,0.0,False
-"C(n_borrowers, Treatment('1'))[T.2]",-0.03579,0.00896,7e-05,0.0088,5e-05,False
-"C(property_type_grp, Treatment('SF'))[T.CO]",-0.00264,0.01414,0.85198,0.01351,0.84519,False
-"C(property_type_grp, Treatment('SF'))[T.MH]",0.10687,0.0355,0.00263,0.03694,0.00382,False
-"C(property_type_grp, Treatment('SF'))[T.PU]",-0.06112,0.01294,0.0,0.01168,0.0,False
-"C(channel_grp, Treatment('R'))[T.TPO]",0.02304,0.00905,0.01094,0.00889,0.00952,False
-np.log(orig_upb),-0.17676,0.00997,0.0,0.01088,0.0,False
-ltv,0.02057,0.00376,0.0,0.0046,1e-05,False
-I(ltv ** 2),-0.0001,3e-05,0.00022,3e-05,0.0018,False
-con_seguro,0.01378,0.02956,0.64116,0.02884,0.63279,False
-mi_pct,-0.00835,0.00137,0.0,0.0014,0.0,False
-orig_interest_rate,0.05728,0.01042,0.0,0.01062,0.0,False
-credit_score,-0.00032,8e-05,9e-05,9e-05,0.00025,False
+Intercept,1.57799,0.18816,0.0,0.20576,0.0,False
+"C(loan_purpose, Treatment('P'))[T.C]",0.11515,0.01183,0.0,0.01212,0.0,False
+"C(loan_purpose, Treatment('P'))[T.N]",0.06976,0.01238,0.0,0.01254,0.0,False
+"C(occupancy_status, Treatment('P'))[T.I]",0.04652,0.01625,0.00423,0.01776,0.00882,False
+"C(occupancy_status, Treatment('P'))[T.S]",0.05789,0.02,0.00383,0.01895,0.00225,False
+"C(division, Treatment('South Atlantic'))[T.East North Central]",0.03547,0.01376,0.00999,0.01505,0.01842,False
+"C(division, Treatment('South Atlantic'))[T.East South Central]",-0.14848,0.02213,0.0,0.02525,0.0,False
+"C(division, Treatment('South Atlantic'))[T.Middle Atlantic]",-0.0062,0.02465,0.80132,0.02428,0.7983,False
+"C(division, Treatment('South Atlantic'))[T.Mountain]",-0.042,0.01346,0.00183,0.01245,0.00074,False
+"C(division, Treatment('South Atlantic'))[T.New England]",-0.06082,0.0276,0.02762,0.02787,0.02909,False
+"C(division, Treatment('South Atlantic'))[T.Pacific]",-0.02869,0.01392,0.03941,0.01314,0.02895,False
+"C(division, Treatment('South Atlantic'))[T.West North Central]",-0.10939,0.01901,0.0,0.02034,0.0,False
+"C(division, Treatment('South Atlantic'))[T.West South Central]",-0.23462,0.02137,0.0,0.02138,0.0,False
+"C(n_units_grp, Treatment('1'))[T.2-4]",0.1484,0.03018,0.0,0.03159,0.0,False
+"C(n_borrowers, Treatment('1'))[T.2]",-0.03566,0.00895,7e-05,0.0088,5e-05,False
+"C(property_type_grp, Treatment('SF'))[T.CO]",-0.00261,0.01414,0.85361,0.01351,0.84693,False
+"C(property_type_grp, Treatment('SF'))[T.MH]",0.10659,0.03549,0.00269,0.03692,0.00389,False
+"C(property_type_grp, Treatment('SF'))[T.PU]",-0.06096,0.01293,0.0,0.01167,0.0,False
+"C(channel_grp, Treatment('R'))[T.TPO]",0.02296,0.00905,0.01118,0.00889,0.00979,False
+np.log(orig_upb),-0.177,0.00996,0.0,0.01085,0.0,False
+ltv,0.02088,0.0037,0.0,0.00451,0.0,False
+I(ltv ** 2),-0.00011,3e-05,0.00013,3e-05,0.00118,False
+mi_pct,-0.00784,0.00081,0.0,0.00085,0.0,False
+orig_interest_rate,0.05706,0.01041,0.0,0.01063,0.0,False
+credit_score,-0.00033,8e-05,8e-05,9e-05,0.00025,False

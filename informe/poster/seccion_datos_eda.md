@@ -63,8 +63,8 @@ incumplimiento (LGD) en las hipotecas de tasa fija originadas en 2007 y adquirid
 - **Monto → log(monto):** la LGD baja con el monto, sobre todo en montos bajos. En escala logarítmica la relación es
   la más cercana a una recta (r = −0,36 frente a −0,31) y su coeficiente es más interpretable que con Box-Cox
   (λ = 0,35).
-- **Seguro hipotecario:** vale 0 en dos tercios de los créditos (no admite log ni Box-Cox) → entra como indicadora
-  de tener seguro más el porcentaje de cobertura.
+- **Seguro hipotecario:** vale 0 en dos tercios de los créditos (no admite log ni Box-Cox) → entra como porcentaje
+  de cobertura (0 = sin seguro).
 - **LTV:** su relación con la LGD no es monótona (sube hasta 70–80 % y luego baja), así que ninguna transformación la
   endereza; se aborda en la sección de modelos.
 - **Resto** (puntaje, tasa, DTI): se mantienen en escala original; transformarlos no cambia su relación con la LGD.

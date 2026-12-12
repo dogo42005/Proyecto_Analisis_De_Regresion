@@ -130,5 +130,22 @@ entrenamiento (n = 3.153); validación con los 803 más recientes. Fuentes: `src
 - 11-12: se comparó M1 con y sin la indicadora de seguro (`con_seguro`), ajuste en entrenamiento: F = 0,22 (p = 0,64);
   AIC −70,6 vs −72,4; BIC 86,9 vs 79,0; RMSE de validación 0,3595 vs 0,3594; los demás coeficientes casi no cambian.
   En entrenamiento `con_seguro` = 1 exactamente cuando `mi_pct` > 0.
-- El grupo decidió **mantener** `con_seguro` según la decisión J (seguro como indicadora + % de cobertura). En el póster
-  se reporta como no significativa (p = 0,64) y se interpreta solo el % de cobertura.
+- En un primer momento se anotó que el grupo **mantenía** `con_seguro` según la decisión J. **Esto se revisó el mismo
+  11-12: ver la decisión N** (se saca `con_seguro`).
+
+---
+
+## Decisión del 11-12-2026 (Hito 3, póster)
+
+Decide: Diego Olivares. Revisa la decisión J para el modelo final. Ajuste solo con entrenamiento (n = 3.153).
+Fuentes: `src/modelos.py` (`MODELO_FINAL`), `outputs/tables/final_0*.csv`, `outputs/tables/comp_01_comparacion.csv`
+(fila «Final: M1 sin indicadora de seguro»).
+
+| # | Tema | Decisión | Por qué |
+|---|---|---|---|
+| N | Indicadora de seguro (`con_seguro`) en el modelo final | **Se saca `con_seguro`; el seguro entra solo como % de cobertura (`mi_pct`).** El modelo final es M1 sin la indicadora. | En M1, `con_seguro` no aporta: F = 0,22 (p = 0,64); al sacarla el AIC baja de −70,6 a −72,4 y el BIC de 86,9 a 79,0, y la validación no cambia (RMSE 0,3595 vs. 0,3594; MAE 0,2783 en ambos). Repite información que ya está en el modelo: correlación 0,95 con `mi_pct` y 0,99 con «LTV > 80 %» (0 de 2.058 créditos con LTV ≤ 80 % tienen seguro; 1.082 de 1.095 sobre 80 % sí). El salto que motivó la decisión J (LGD mediana 0,578 sin seguro vs. 0,384 con seguro en el EDA) ya lo capturan `mi_pct` (que pasa de 0 a 6–37 al tener seguro) y el LTV. Con la indicadora, su VIF individual era 10,9 y el de `mi_pct` 17,9; sin ella, `mi_pct` se estima con más precisión (EE 0,0014 → 0,0008) y su VIF baja a 6,3. Mismo criterio que se usó para sacar el DTI y primer comprador en el Hito 2. |
+
+Efectos: cambian levemente las cifras de `final_0*` (p. ej., % de cobertura −0,0084 → −0,0078 por punto; puntaje
+−0,032 → −0,033 por cada 100 puntos; vértice del LTV 98,5 → 98,0; RMSE de validación 0,3595 → 0,3594). El Rol 2
+(diagnóstico y validación) debe usar las tablas `final_0*` regeneradas el 11-12. Como el modelo final no contiene a M0
+(le falta `con_seguro`), en `comp_01_comparacion.csv` su prueba F se calcula contra M1 (columna `F_contra`).

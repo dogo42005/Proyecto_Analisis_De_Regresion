@@ -17,3 +17,5 @@ M6 + LTV² + ocupación × LTV,ltv,0.021205,0.003785,0.0
 M6 + LTV² + ocupación × LTV,"ltv:C(occupancy_status, Treatment('P'))[T.I]",-0.002615,0.001529,0.087308
 M6 + LTV² + ocupación × LTV,"ltv:C(occupancy_status, Treatment('P'))[T.S]",-0.000641,0.001894,0.735091
 M6 + LTV² + ocupación × LTV,I(ltv ** 2),-0.000107,2.8e-05,0.00015
+Final: M1 sin indicadora de seguro,ltv,0.020881,0.003702,0.0
+Final: M1 sin indicadora de seguro,I(ltv ** 2),-0.000107,2.8e-05,0.000132

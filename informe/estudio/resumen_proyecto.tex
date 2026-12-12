@@ -249,7 +249,9 @@ que su relación con la respuesta se parezca más a una recta, que es lo que sup
         $-0{,}31$). Box-Cox ($\lambda = 0{,}35$) deja el monto más simétrico, pero el log da una
         relación igual de lineal y es más fácil de interpretar.
   \item \textbf{Seguro hipotecario.} Vale 0 en dos tercios de los créditos, y $\log(0)$ no existe.
-        Por eso entra con dos términos: una indicadora de tener seguro y el porcentaje de cobertura.
+        En el Hito 2 entró con dos términos: una indicadora de tener seguro y el porcentaje de cobertura.
+        En el modelo final del póster se sacó la indicadora, porque no aportaba (decisión N): el seguro
+        queda solo como porcentaje de cobertura, que vale 0 si no hay seguro.
   \item \textbf{LTV.} Su relación con la LGD tiene \textbf{forma de loma}: sube hasta 70--80\,\% y
         después baja (figura siguiente). Ni log ni Box-Cox pueden enderezar una loma, porque solo
         estiran el eje. Esto es justo lo que el profesor pidió modelar en el Hito 3.

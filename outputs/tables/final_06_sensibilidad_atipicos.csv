@@ -1,27 +1,26 @@
 ,con_atipicos,sin_atipicos,cambio_relativo_%
-Intercept,1.5847,1.5452,-2.4952
-"C(loan_purpose, Treatment('P'))[T.C]",0.1144,0.1183,3.3663
-"C(loan_purpose, Treatment('P'))[T.N]",0.0691,0.077,11.4669
-"C(occupancy_status, Treatment('P'))[T.I]",0.0463,0.0424,-8.369
-"C(occupancy_status, Treatment('P'))[T.S]",0.0577,0.0586,1.5093
-"C(division, Treatment('South Atlantic'))[T.East North Central]",0.0352,0.0307,-12.7208
-"C(division, Treatment('South Atlantic'))[T.East South Central]",-0.1485,-0.1304,12.1981
-"C(division, Treatment('South Atlantic'))[T.Middle Atlantic]",-0.0068,-0.0088,-29.0466
-"C(division, Treatment('South Atlantic'))[T.Mountain]",-0.0421,-0.0405,3.802
-"C(division, Treatment('South Atlantic'))[T.New England]",-0.0612,-0.0614,-0.2453
-"C(division, Treatment('South Atlantic'))[T.Pacific]",-0.0285,-0.0317,-10.9017
-"C(division, Treatment('South Atlantic'))[T.West North Central]",-0.1093,-0.104,4.8521
-"C(division, Treatment('South Atlantic'))[T.West South Central]",-0.2345,-0.233,0.6401
-"C(n_units_grp, Treatment('1'))[T.2-4]",0.1484,0.15,1.1016
-"C(n_borrowers, Treatment('1'))[T.2]",-0.0358,-0.0373,-4.0746
-"C(property_type_grp, Treatment('SF'))[T.CO]",-0.0026,0.004,251.2014
-"C(property_type_grp, Treatment('SF'))[T.MH]",0.1069,0.1041,-2.5503
-"C(property_type_grp, Treatment('SF'))[T.PU]",-0.0611,-0.0604,1.1404
-"C(channel_grp, Treatment('R'))[T.TPO]",0.023,0.0178,-22.5721
-np.log(orig_upb),-0.1768,-0.1625,8.0449
-ltv,0.0206,0.0165,-19.8429
-I(ltv ** 2),-0.0001,-0.0001,26.7083
-con_seguro,0.0138,0.0219,58.6087
-mi_pct,-0.0084,-0.0089,-6.3407
-orig_interest_rate,0.0573,0.0544,-4.9424
-credit_score,-0.0003,-0.0003,12.8891
+Intercept,1.578,1.5344,-2.7653
+"C(loan_purpose, Treatment('P'))[T.C]",0.1152,0.1194,3.7294
+"C(loan_purpose, Treatment('P'))[T.N]",0.0698,0.0781,11.8989
+"C(occupancy_status, Treatment('P'))[T.I]",0.0465,0.0428,-8.0528
+"C(occupancy_status, Treatment('P'))[T.S]",0.0579,0.0589,1.6695
+"C(division, Treatment('South Atlantic'))[T.East North Central]",0.0355,0.0312,-12.1275
+"C(division, Treatment('South Atlantic'))[T.East South Central]",-0.1485,-0.1304,12.1675
+"C(division, Treatment('South Atlantic'))[T.Middle Atlantic]",-0.0062,-0.0078,-26.0868
+"C(division, Treatment('South Atlantic'))[T.Mountain]",-0.042,-0.0403,3.935
+"C(division, Treatment('South Atlantic'))[T.New England]",-0.0608,-0.0607,0.1715
+"C(division, Treatment('South Atlantic'))[T.Pacific]",-0.0287,-0.0319,-11.1056
+"C(division, Treatment('South Atlantic'))[T.West North Central]",-0.1094,-0.1042,4.7869
+"C(division, Treatment('South Atlantic'))[T.West South Central]",-0.2346,-0.2332,0.5985
+"C(n_units_grp, Treatment('1'))[T.2-4]",0.1484,0.15,1.1112
+"C(n_borrowers, Treatment('1'))[T.2]",-0.0357,-0.037,-3.8893
+"C(property_type_grp, Treatment('SF'))[T.CO]",-0.0026,0.004,254.091
+"C(property_type_grp, Treatment('SF'))[T.MH]",0.1066,0.1037,-2.7237
+"C(property_type_grp, Treatment('SF'))[T.PU]",-0.061,-0.0602,1.306
+"C(channel_grp, Treatment('R'))[T.TPO]",0.023,0.0177,-22.7964
+np.log(orig_upb),-0.177,-0.163,7.936
+ltv,0.0209,0.017,-18.6243
+I(ltv ** 2),-0.0001,-0.0001,24.9327
+mi_pct,-0.0078,-0.0081,-2.917
+orig_interest_rate,0.0571,0.0541,-5.1892
+credit_score,-0.0003,-0.0003,12.8647

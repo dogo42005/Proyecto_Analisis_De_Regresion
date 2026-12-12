@@ -72,5 +72,8 @@ los apuntes y scripts de ejemplo del curso (en R) están fuera del repo, en
 - Ratificado lo del Rol 1: divisiones censales sin PR, agrupaciones de factores, corte ≤ 2014-12,
   variables descartadas (D6) y la lista `CANDIDATE_PREDICTORS`.
 - G: se mantienen las 21 LGD atípicas. H: log(monto). I: resto en escala original. J: seguro = indicadora
-  + `mi_pct`. K: LTV (no CLTV). L: completo (14 bloques) vs. reducido (sin DTI ni primer comprador); se
+  + `mi_pct` (Hito 2; en el modelo final la revisa N). K: LTV (no CLTV). L: completo (14 bloques) vs. reducido (sin DTI ni primer comprador); se
   prefiere el reducido.
+- Hito 3 (póster, 15-12): M: modelo final = reducido + LTV² (10-12). N: se saca `con_seguro` del modelo final; el
+  seguro entra solo como `mi_pct` (11-12, Diego). `MODELO_FINAL` en `src/modelos.py`; salidas `final_0*` con
+  `python src/modelos.py --final` y `python src/modelos_competidores.py`.

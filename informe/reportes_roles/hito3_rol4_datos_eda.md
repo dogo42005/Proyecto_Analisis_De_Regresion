@@ -16,6 +16,11 @@ Responsable: **Diego Olivares** · Póster final (martes 15-12-2026). Plan: `Pla
 2. **Texto de la sección** "Motivación, datos, EDA y transformaciones": borrador en
    `informe/poster/seccion_datos_eda.md`. **Pendiente:** motivación (Diego) y revisión del grupo.
 3. **Declaración de uso de IA:** pendiente (primer borrador vie 11).
+4. **Decisión N** (11-12; la tomó el grupo y queda a nombre de Diego): se saca la indicadora de seguro (`con_seguro`)
+   del modelo final. Se cambió `MODELO_FINAL` en `src/modelos.py`, se agregó el modelo final a
+   `src/modelos_competidores.py`, se regeneraron las salidas `final_*` y `comp_01`, y se actualizaron el notebook del
+   Rol 1 (solo cifras), el script de la plantilla, el acta, `rol1_poster.md`, la sección de este rol y el resumen de
+   estudio. Detalle en `informe/decisiones.md` (decisión N).
 
 ## Uso de IA
 
@@ -24,3 +29,5 @@ Responsable: **Diego Olivares** · Póster final (martes 15-12-2026). Plan: `Pla
 | Claude Code | Programación | Función `figuras_poster` en `src/eda.py` (tamaño, letra y formato para póster) | Revisión visual de las 4 figuras (se corrigieron leyendas que tapaban datos y títulos superpuestos); cifras de las figuras contrastadas con `eda_0*.csv` (se ajustó el redondeo para que DTI = −0,10 coincida con los párrafos) |
 | Claude Code | Aclaración de conceptos | Qué figuras respaldan cada decisión según la rúbrica; formatos para Canva | — |
 | Claude Code | Redacción | Borrador de la sección del póster: la IA condensó textos ya aprobados por el grupo (avance y `rol2_eda.md`), sin interpretación nueva; la motivación queda para Diego | Cifras contrastadas con `flujo_muestral.csv` y `eda_0*.csv` |
+| Claude Code | Redacción | Resumen de estudio `informe/estudio/resumen_proyecto.pdf` (material para la defensa, no se entrega): reúne decisiones e interpretaciones ya aprobadas y explica conceptos | Cifras contrastadas con `outputs/` |
+| Claude Code | Aclaración de conceptos y programación | Decisión N: la IA calculó la comparación de M1 con y sin `con_seguro` (F, AIC, BIC, validación, VIF, correlaciones) y explicó por qué la indicadora repite a `mi_pct` y a «LTV > 80 %»; la decisión la tomó el grupo. Luego aplicó el cambio en el código y actualizó cifras y textos | Scripts vueltos a correr; cifras contrastadas con `final_0*.csv` y `comp_01_comparacion.csv` |

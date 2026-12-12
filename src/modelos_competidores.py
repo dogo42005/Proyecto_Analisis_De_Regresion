@@ -11,6 +11,8 @@ modelo lo trata como lineal. Se comparan, siempre sobre el reducido lineal del H
   M4  + tramo80 + tramo80 × mi_pct          (pendiente sobre 80 según el % de cobertura)
   M5  + ocupación × LTV                     (efecto del LTV distinto según ocupación)
   M6  + LTV² + ocupación × LTV              (ambas cosas)
+Además se agrega el modelo final del póster (M1 sin la indicadora con_seguro; decisiones M y N).
+Como no contiene a M0 (le falta con_seguro), no se compara con F contra M0 sino contra M1.
 No se usa la fecha de liquidación como predictor (no se conoce al originar; observación 4).
 Ajuste solo con entrenamiento; validación contra la lgd original.
 
@@ -60,7 +62,11 @@ def formulas():
         "M4 + tramo × % seguro": base + " + tramo80 + tramo80:mi_pct",
         "M5 + ocupación × LTV": base + f" + ltv:{OCUP}",
         "M6 + LTV² + ocupación × LTV": base + f" + I(ltv**2) + ltv:{OCUP}",
+        FINAL: M.formula(M.MODELO_FINAL),  # M1 sin con_seguro (decisión N)
     }
+
+
+FINAL = "Final: M1 sin indicadora de seguro"
 
 
 def ajustar(df, forms=None):
@@ -70,16 +76,30 @@ def ajustar(df, forms=None):
     return {k: smf.ols(f, data=train).fit() for k, f in forms.items()}
 
 
+def anidado(chico, grande):
+    """True si todos los términos de 'chico' están en 'grande' (requisito de la prueba F)"""
+    return set(chico.model.exog_names) <= set(grande.model.exog_names)
+
+
 def comparacion(df, fits):
-    """Tabla de comparación: tamaño, ajuste, F anidada contra M0 y error de validación"""
+    """Tabla de comparación: tamaño, ajuste, F anidada contra M0 y error de validación.
+    El modelo final no contiene a M0 (le falta con_seguro): su F se calcula contra M1, que sí lo
+    contiene, y se indica en la columna 'F_contra'."""
     valid = df[df["split"] == "valid"]
-    m0 = fits["M0 reducido lineal"]
+    m0, m1 = fits["M0 reducido lineal"], fits["M1 + LTV²"]
     filas = []
     for k, m in fits.items():
         e = valid["lgd"] - m.predict(valid)
-        F, p, _ = (np.nan, np.nan, 0) if m is m0 else m.compare_f_test(m0)
+        if m is m0:
+            F, p, contra = np.nan, np.nan, ""
+        elif anidado(m0, m):
+            F, p, _ = m.compare_f_test(m0)
+            contra = "M0"
+        else:  # final: se compara con M1 (sacar con_seguro de M1)
+            F, p, _ = m1.compare_f_test(m)
+            contra = "M1"
         filas.append({"modelo": k, "parametros": int(m.df_model + 1), "r2_ajustado": m.rsquared_adj,
-                      "aic": m.aic, "bic": m.bic, "F_vs_M0": F, "p_vs_M0": p,
+                      "aic": m.aic, "bic": m.bic, "F_vs_M0": F, "p_vs_M0": p, "F_contra": contra,
                       "rmse_valid": np.sqrt((e ** 2).mean()), "mae_valid": e.abs().mean()})
     tab = pd.DataFrame(filas)
     tab["delta_aic"] = tab["aic"] - tab["aic"].min()
@@ -152,7 +172,7 @@ def figura_efecto_final(df, m, ruta=None):
     fig, ax = plt.subplots(figsize=(5.2, 3.3))
     ax.fill_between(x, efecto - 1.96 * ee, efecto + 1.96 * ee, color=M.COLORS["train"], alpha=0.2,
                     linewidth=0, label="IC 95 %")
-    ax.plot(x, efecto, color=M.COLORS["train"], linewidth=2.2, label="M1 (LTV + LTV²)")
+    ax.plot(x, efecto, color=M.COLORS["train"], linewidth=2.2, label="Modelo final (LTV + LTV²)")
     ax.axhline(0, color=M.INK_2, linewidth=0.6)
     ax.axvline(QUIEBRE, color=M.INK_2, linestyle=":", linewidth=0.8)
     ax.text(QUIEBRE, ax.get_ylim()[0], "se exige seguro desde LTV 80 % ", va="bottom", ha="right", fontsize=8, color=M.INK_2)
@@ -180,9 +200,10 @@ def main():
     coef_ltv(fits).round(6).to_csv(TAB_DIR / "comp_02_coef_ltv.csv", index=False)
     conteos(df).to_csv(TAB_DIR / "comp_03_conteos.csv")
     figura_efecto(df, fits, FIG_DIR / "comp_efecto_ltv")
-    figura_efecto_final(df, fits["M1 + LTV²"], FIG_DIR / "final_efecto_ltv")  # figura del póster
+    figura_efecto_final(df, fits[FINAL], FIG_DIR / "final_efecto_ltv")  # figura del póster (modelo final)
     print(tab.round(4).to_string(index=False))
-    print(f"\nVértice de la parábola (M1): LTV = {vertice(fits['M1 + LTV²']):.1f}")
+    print(f"\nVértice de la parábola: M1 LTV = {vertice(fits['M1 + LTV²']):.1f} · "
+          f"final LTV = {vertice(fits[FINAL]):.1f}")
 
 
 if __name__ == "__main__":

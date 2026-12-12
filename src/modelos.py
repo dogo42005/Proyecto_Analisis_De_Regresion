@@ -88,10 +88,12 @@ def cargar():
     return df
 
 
-# Modelo final propuesto para el póster (decisión M, pendiente de confirmar el 10-12): reducido + LTV².
+# Modelo final del póster: reducido + LTV² (decisión M, confirmada el 10-12) y seguro solo como
+# % de cobertura (decisión N, 11-12: se saca la indicadora con_seguro).
 # Para cambiarlo, editar solo este diccionario: los bloques definen la fórmula y los grupos del GVIF.
 MODELO_FINAL = {b: BLOQUES[b] for b in BLOQUES if b not in FUERA_REDUCIDO}
 MODELO_FINAL["ltv"] = "ltv + I(ltv**2)"  # LTV lineal y cuadrático forman un solo bloque
+MODELO_FINAL["seguro"] = "mi_pct"        # decisión N: con_seguro no aporta (p = 0,64) y repite a mi_pct
 
 
 def formula(bloques, tabla=None):

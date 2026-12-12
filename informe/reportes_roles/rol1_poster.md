@@ -23,7 +23,11 @@ sobre el avance (el LTV no es monótono y el modelo lo trataba como lineal).
 5. **Plantilla del póster** (A0): `informe/poster/build_plantilla_poster.py` y `plantilla_poster_base.pdf`
    (versión 5, azul navy, pensada para impresión), importada a Canva para edición del grupo.
 6. **Indicadora de seguro** (11-12): comparación de M1 con y sin `con_seguro` (F = 0,22; p = 0,64; AIC y BIC
-   menores sin ella; validación igual). El grupo decidió mantenerla (decisión J); registrado en `decisiones.md`.
+   menores sin ella; validación igual). Primero se anotó que se mantenía (decisión J), pero ese mismo día se decidió
+   **sacarla** (decisión N, Diego Olivares; registrada en `decisiones.md`). El modelo final es M1 sin `con_seguro`
+   (`MODELO_FINAL` en `src/modelos.py`); se regeneraron `final_01` a `final_11`, `final_diagnostico`,
+   `final_efecto_ltv` y `comp_01_comparacion.csv` (fila nueva del modelo final), y se actualizaron las cifras de las
+   celdas 7 y 15 a 18 del notebook y el script de la plantilla (ecuación, tabla de coeficientes y viñeta del seguro).
 
 **Pendiente:** reemplazar en Canva la figura antigua (M0/M1/M2) por `final_efecto_ltv.png`; el recuadro
 «Hallazgo clave» lo redacta el grupo.
@@ -38,5 +42,6 @@ sobre el avance (el LTV no es monótono y el modelo lo trataba como lineal).
 | Claude | Aclaración de conceptos | Lectura de la prueba F, AIC/BIC, RMSE/MAE; efecto marginal de un término cuadrático; IC de un efecto parcial; selección post hoc; qué pide la rúbrica para «Modelamiento y selección» | — |
 | Claude | Redacción (selección y diagnóstico) | Textos «Modelos competidores y selección» y diagnóstico rápido de M1: Amelie escribió las respuestas y la IA las ordenó y mejoró la redacción | Cifras contrastadas con `comp_01_comparacion.csv` y `final_0*.csv`; la IA señaló afirmaciones que no calzaban con los datos (p. ej., que F/AIC/BIC no son medidas de validación y que la heterocedasticidad y la no normalidad persisten) y Amelie las corrigió |
 | Claude | Redacción (interpretación de coeficientes) | Bloque «Modelo final»: las ideas son de Amelie; la IA redactó la versión formal.  | Cada coeficiente, error estándar y valor p contrastado con `final_02_coeficientes.csv` |
+| Claude Code (sesión de Diego, 11-12) | Programación y actualización de cifras | Decisión N (la tomó el grupo; queda a nombre de Diego): `MODELO_FINAL` sin `con_seguro` en `src/modelos.py`; fila del modelo final en `src/modelos_competidores.py` (F contra M1, porque no contiene a M0) y figura `final_efecto_ltv` con el modelo final; script de la plantilla sin `con_seguro`. En las celdas 15 a 18 del notebook se actualizaron solo las cifras y la mención a la indicadora; la interpretación de Amelie no se cambió | Scripts vueltos a correr; cada cifra nueva contrastada con `final_0*.csv` y `comp_01_comparacion.csv`; el vértice (98,0) y los efectos marginales del LTV se calcularon con los coeficientes sin redondear |
 | Claude | Redacción (pie de figura) | Pie de la figura del LTV: borrador de Amelie; la IA pulió la redacción | Contrastado con la figura y con los conteos de LTV en entrenamiento |
 | Claude | Registro | Entradas de la decisión M en `informe/decisiones.md`, a partir de lo que informó Amelie sobre los acuerdos del grupo | Revisado por Amelie |
