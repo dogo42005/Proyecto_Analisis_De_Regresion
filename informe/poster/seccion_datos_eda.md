@@ -9,7 +9,8 @@ Figuras: `outputs/figures/poster/poster_eda_*.png` (o `.svg`).
 
 ## Motivación
 
-**[Diego: 1–2 líneas sobre por qué importa la LGD, escritas por el grupo.]**
+Estimar la LGD es importante porque permite calcular cuánto se pierde al otorgar créditos hipotecarios cuando el
+deudor deja de pagar.
 
 **Pregunta.** ¿Qué características de originación del crédito y de la propiedad explican la pérdida dado el
 incumplimiento (LGD) en las hipotecas de tasa fija originadas en 2007 y adquiridas por Freddie Mac?
