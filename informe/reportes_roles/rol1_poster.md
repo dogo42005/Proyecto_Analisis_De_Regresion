@@ -29,8 +29,11 @@ sobre el avance (el LTV no es monótono y el modelo lo trataba como lineal).
    `final_efecto_ltv` y `comp_01_comparacion.csv` (fila nueva del modelo final), y se actualizaron las cifras de las
    celdas 7 y 15 a 18 del notebook y el script de la plantilla (ecuación, tabla de coeficientes y viñeta del seguro).
 
-**Pendiente:** reemplazar en Canva la figura antigua (M0/M1/M2) por `final_efecto_ltv.png`; el recuadro
-«Hallazgo clave» lo redacta el grupo.
+7. **Textos tras la decisión N** (12-12): celda nueva «Exclusión de la indicadora de seguro» en el notebook y viñeta
+   del seguro reescrita (notebook y póster). Póster en Canva actualizado al modelo final (ecuación, tabla de
+   coeficientes, interpretación, figura, pie, Selección y cifras de validación).
+
+**Pendiente:** el recuadro «Hallazgo clave» lo redacta el grupo.
 
 ## Uso de IA
 
@@ -45,3 +48,7 @@ sobre el avance (el LTV no es monótono y el modelo lo trataba como lineal).
 | Claude Code (sesión de Diego, 11-12) | Programación y actualización de cifras | Decisión N (la tomó el grupo; queda a nombre de Diego): `MODELO_FINAL` sin `con_seguro` en `src/modelos.py`; fila del modelo final en `src/modelos_competidores.py` (F contra M1, porque no contiene a M0) y figura `final_efecto_ltv` con el modelo final; script de la plantilla sin `con_seguro`. En las celdas 15 a 18 del notebook se actualizaron solo las cifras y la mención a la indicadora; la interpretación de Amelie no se cambió | Scripts vueltos a correr; cada cifra nueva contrastada con `final_0*.csv` y `comp_01_comparacion.csv`; el vértice (98,0) y los efectos marginales del LTV se calcularon con los coeficientes sin redondear |
 | Claude | Redacción (pie de figura) | Pie de la figura del LTV: borrador de Amelie; la IA pulió la redacción | Contrastado con la figura y con los conteos de LTV en entrenamiento |
 | Claude | Registro | Entradas de la decisión M en `informe/decisiones.md`, a partir de lo que informó Amelie sobre los acuerdos del grupo | Revisado por Amelie |
+| Claude | Redacción (exclusión de `con_seguro`) | Celda «Exclusión de la indicadora de seguro»: ideas de Amelie (F/AIC/BIC y coherencia con selecciones anteriores, información repetida, precisión); la IA corrigió la redacción de la versión formal | Cifras contrastadas con `comp_01_comparacion.csv`, `final_02_coeficientes.csv` y `final_03_vif.csv` |
+| Claude | Aclaración de conceptos y redacción (seguro) | Base teórica del % de cobertura (definición del MI %, cálculo de la *Actual Loss* con MI Recoveries, según la guía de usuario de Freddie Mac); viñeta del seguro: idea de Amelie | Definiciones verificadas en `data/raw/general_user_guide_july_2026.pdf`; β, IC y distribución de `mi_pct` contrastados con `final_02` y los datos de entrenamiento |
+| Claude | Diseño (Canva) | Actualización del póster al modelo final sin `con_seguro`: ecuación, tabla de coeficientes, cifras de interpretación, figura, pie, viñeta de Selección y cifras de validación | Cada cifra contrastada con `final_02`, `final_08` y `comp_01`; revisión visual del diseño (texto dentro de cada bloque) |
+| Claude | Redacción (diagnóstico) | Párrafo de diagnóstico del modelo final (celda 15): texto original de Amelie; la IA lo actualizó al modelo sin indicadora (VIF del % de cobertura, estabilidad sin atípicos) y quitó lo que ya no aplicaba; reemplaza la nota del 11-12 | Cifras contrastadas con `final_03_vif.csv`, `final_06_sensibilidad_atipicos.csv`, `final_07` y `final_10` (ninguna significancia cambia con HC3) |
