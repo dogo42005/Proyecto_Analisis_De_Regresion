@@ -16,7 +16,9 @@ Nuestra pregunta es: ¿qué características del crédito y de la propiedad, con
 explican la LGD de las hipotecas originadas en 2007 y compradas por Freddie Mac?"
 
 **Datos** [sección 2]
-"Usamos la base pública de Freddie Mac: 50.000 créditos de 2007 con su historia mensual hasta marzo de 2026.
+"Los datos vienen del *Single-Family Loan-Level Dataset* de Freddie Mac, una base pública y gratuita que se
+descarga desde su sitio web; está citada al pie del póster. Usamos la muestra de 50.000 créditos originados en 2007,
+con su historia mensual hasta marzo de 2026.
 Nos quedamos con los que terminaron en una venta con pérdida informada: 4.043. Tras la limpieza quedan 3.956:
 sacamos 83 sin DTI o sin puntaje y 4 de Puerto Rico. Solo usamos variables conocidas al dar el crédito, para no
 tener fuga de información. Y la validación respeta el tiempo: ajustamos con los créditos liquidados entre 2008 y
@@ -75,6 +77,7 @@ sobreestima desde 2020. Esa es la limitación principal, y no se resuelve con va
 
 | Pregunta | Respuesta corta |
 |---|---|
+| ¿De dónde son los datos? | Freddie Mac, *Single-Family Loan-Level Dataset*, muestra de créditos originados en 2007 (freddiemac.com/research/datasets/sf-loanlevel-dataset; acceso público y gratuito, con registro). Las variables y sus códigos se definen en la *General User Guide* de Freddie Mac (julio de 2026). Freddie Mac es una agencia que compra hipotecas en EE. UU. |
 | ¿Por qué no excluyeron las LGD fuera de [0, 1]? | Son pérdidas reales: calzan con la fórmula oficial en el 100 % de los casos. |
 | ¿Por qué la partición es por fecha? | El curso exige que la validación sea el tramo más reciente; además evita usar el futuro para predecir el pasado. |
 | ¿Por qué no usaron la fecha de liquidación? | No se conoce al otorgar el crédito: sería fuga de información. |
