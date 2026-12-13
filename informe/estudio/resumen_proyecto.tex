@@ -16,6 +16,9 @@
 \usepackage[most]{tcolorbox}
 \usepackage{fancyhdr}
 \usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+% Pies sin espacios estirados (los nombres de archivo no se pueden cortar)
+\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=true}
 
 \graphicspath{{../../outputs/figures/}{../../outputs/figures/poster/}}
 \setlist{itemsep=2pt,topsep=3pt}
@@ -45,7 +48,7 @@
   {\LARGE\bfseries Qué hemos hecho en el proyecto}\\[4pt]
   {\large Pérdida dado el incumplimiento (LGD) en hipotecas de 2007}\\[4pt]
   {\color{tinta}EYP2307 Análisis de Regresión · Diego Olivares, Amelie Ramírez, Enzo Balboni y Joaquín Ortuzar}\\[2pt]
-  {\small\color{tinta}Resumen de estudio al 9 de diciembre de 2026. No es una entrega: es para preparar la defensa.}
+  {\small\color{tinta}Resumen de estudio al 13 de diciembre de 2026. No es una entrega: es para preparar la defensa.}
 \end{center}
 
 \tableofcontents
@@ -254,7 +257,7 @@ que su relación con la respuesta se parezca más a una recta, que es lo que sup
         queda solo como porcentaje de cobertura, que vale 0 si no hay seguro.
   \item \textbf{LTV.} Su relación con la LGD tiene \textbf{forma de loma}: sube hasta 70--80\,\% y
         después baja (figura siguiente). Ni log ni Box-Cox pueden enderezar una loma, porque solo
-        estiran el eje. Esto es justo lo que el profesor pidió modelar en el Hito 3.
+        estiran el eje. El profesor pidió modelarla en el Hito 3 (sección de modelos competidores).
   \item \textbf{El resto} (puntaje, tasa, DTI) queda en escala original: transformarlos no cambia su
         relación con la LGD.
 \end{itemize}
@@ -266,7 +269,7 @@ que su relación con la respuesta se parezca más a una recta, que es lo que sup
 \end{figure}
 
 % =====================================================================
-\section{Modelos y selección}
+\section{Modelos del avance (Hito 2)}
 
 \begin{simple}
 \textbf{Regresión lineal (OLS):} busca la combinación de predictores que mejor predice la LGD, en el
@@ -274,26 +277,25 @@ sentido de que la suma de los errores al cuadrado sea lo más chica posible. Cad
 cuánto cambia la LGD promedio cuando ese predictor sube en una unidad y el resto queda fijo.
 \end{simple}
 
-\textbf{Qué se hizo en el Hito 2:}
 \begin{itemize}
-  \item \textbf{Modelo completo:} 14 grupos de predictores (log del monto, LTV, seguro, tasa,
-        puntaje, DTI, propósito, ocupación, región, unidades, primer comprador, número de deudores,
-        tipo de propiedad y canal).
-  \item \textbf{Búsqueda de todos los subconjuntos:} se probaron las 16.384 combinaciones posibles
-        de esos 14 grupos y se compararon con AIC y BIC.
-  \item \textbf{Modelo reducido:} el completo sin DTI ni primer comprador. Fue el único entre los
-        tres mejores por AIC y por BIC a la vez.
+  \item \textbf{Modelo completo:} 14 grupos de predictores (log del monto, LTV, seguro, tasa, puntaje,
+        DTI, propósito, ocupación, región, unidades, primer comprador, número de deudores, tipo de
+        propiedad y canal).
+  \item \textbf{Búsqueda de todos los subconjuntos:} se probaron las 16.384 combinaciones posibles.
+  \item \textbf{Modelo reducido (M0):} el completo sin DTI ni primer comprador. Fue el único entre los
+        tres mejores por AIC y por BIC a la vez. Prueba F: $F = 2{,}13$, $p = 0{,}12$, así que sacar esas
+        dos variables no empeora el modelo.
 \end{itemize}
 
 \begin{table}[H]
 \centering
-\caption{Comparación de los dos modelos del Hito 2.}
+\caption{Los dos modelos del Hito 2.}
 \begin{tabular}{lcccccc}
   \toprule
   Modelo & Parámetros & $R^2$ ajustado & AIC & BIC & RMSE val. & MAE val. \\
   \midrule
   Completo & 27 & 0,371 & $-59{,}1$ & 104,4 & 0,359 & 0,278 \\
-  Reducido & 25 & 0,371 & $-58{,}8$ & 92,6 & 0,359 & 0,278 \\
+  Reducido (M0) & 25 & 0,371 & $-58{,}8$ & 92,6 & 0,359 & 0,278 \\
   \bottomrule
 \end{tabular}
 \end{table}
@@ -303,102 +305,208 @@ cuánto cambia la LGD promedio cuando ese predictor sube en una unidad y el rest
   \item \textbf{$R^2$ ajustado:} qué parte de la variación de la LGD explica el modelo (37\,\%),
         castigando el agregar variables.
   \item \textbf{AIC y BIC:} premian el buen ajuste y castigan la complejidad; \emph{menor es mejor}.
-        El BIC castiga más fuerte, y prefiere claramente al reducido; el AIC casi no distingue.
-  \item \textbf{Prueba F:} pregunta si las dos variables que se sacaron (DTI y primer comprador)
-        aportan algo. Resultado: $F = 2{,}13$, $p = 0{,}12$. Como $p > 0{,}05$, no hay evidencia de
-        que aporten, así que se prefiere el modelo más simple.
+        El BIC castiga más fuerte.
+  \item \textbf{Prueba F:} compara dos modelos anidados (uno contiene al otro): ¿aportan algo las
+        variables extra? Si $p > 0{,}05$, no hay evidencia de que aporten.
 \end{itemize}
 
-\begin{ojo}
-Como el reducido se eligió después de probar 16.384 modelos, su valor $p$ es optimista (sesgo de
-selección). Además, el profesor observó que completo y reducido son casi iguales y ``como
-competidores aportan poco''. Para el póster hay que comparar el reducido lineal contra el reducido
-con la forma de loma del LTV (sección~\ref{sec:viene}).
-\end{ojo}
+\textbf{Lo que dijo el profesor} (Hito 2 cumplido): completo y reducido son casi iguales y ``como
+competidores aportan poco''; el LTV tiene forma de loma y el modelo lo trata como recta; y el sesgo en
+el tiempo se declara como limitación, sin usar la fecha de liquidación.
 
 % =====================================================================
-\section{Diagnóstico del modelo}
+\section{Modelos competidores (Hito 3)}
 
-El diagnóstico revisa si se cumplen los supuestos de la regresión y si hay créditos que distorsionen
-el ajuste.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{figura2.png}
-\caption{Diagnóstico del modelo reducido (entrenamiento).}
-\end{figure}
-
-\begin{itemize}
-  \item \textbf{(a) Residuos contra ajustados.} Un residuo es la diferencia entre la LGD real y la
-        predicha. La tendencia es plana: la \textbf{linealidad global está bien}. Pero la
-        \textbf{varianza crece un poco} con el valor ajustado (la prueba de Breusch-Pagan lo
-        confirma). Con errores estándar robustos (HC3), ningún coeficiente cambia de significancia.
-  \item \textbf{(b) QQ-plot.} Compara los residuos con una normal. Siguen la recta en el centro, con
-        \textbf{colas algo más pesadas}; con 3.153 créditos no es grave.
-  \item \textbf{(c) Residuos en el tiempo.} El modelo \textbf{sobreestima la LGD de 2008--2009}
-        (residuo medio $-0{,}19$ y $-0{,}10$).
-  \item \textbf{(d) Influencia.} Ningún crédito mueve el ajuste por sí solo (la distancia de Cook
-        máxima es 0,024, muy lejos de 1). Al sacar las 21 LGD atípicas, los coeficientes casi no
-        cambian. \textbf{No hay multicolinealidad grave}: el GVIF máximo es 2,88, del LTV.
-\end{itemize}
-
-\begin{simple}
-\textbf{Apalancamiento} indica si un crédito \emph{podría} mover el ajuste (tiene una combinación
-rara de predictores). \textbf{Distancia de Cook} indica si \emph{efectivamente} lo mueve.
-\end{simple}
-
-% =====================================================================
-\section{Validación}
-
-Se usó el modelo ajustado con 2008--2014 para predecir los 803 créditos de 2015--2025.
+Para el póster se compararon seis modelos, todos construidos sobre el reducido del Hito 2 (M0), para
+estudiar la forma del efecto del LTV:
 
 \begin{table}[H]
 \centering
-\caption{Errores del modelo reducido. El ``modelo nulo'' predice siempre la LGD promedio.}
-\begin{tabular}{lccc}
+\caption{Modelos competidores (entrenamiento) y error de validación. Fuente: \texttt{comp\_01\_comparacion.csv}.}
+\small
+\begin{tabular}{llcccc}
   \toprule
-  & RMSE & MAE & Error medio \\
+  Modelo & Qué agrega a M0 & AIC & BIC & F (p) & RMSE val. \\
   \midrule
-  Entrenamiento & 0,238 & 0,187 & 0,000 \\
-  Validación & 0,359 & 0,278 & $+0{,}013$ \\
-  Modelo nulo, en validación & 0,405 & 0,315 & $+0{,}055$ \\
+  M0 & --- (reducido lineal) & $-58{,}8$ & 92,6 & --- & 0,3587 \\
+  M1 & LTV$^2$ (curva) & $-70{,}6$ & 86,9 & 13,70 ($<$0,001) & 0,3595 \\
+  M2 & tramo sobre LTV 80 & $-57{,}3$ & 100,2 & 0,48 (0,49) & 0,3585 \\
+  M3 & tramo $\times$ con seguro & $-55{,}4$ & 108,1 & 0,32 (0,73) & 0,3584 \\
+  M4 & tramo $\times$ \% seguro & $-55{,}4$ & 108,2 & 0,28 (0,76) & 0,3585 \\
+  M5 & ocupación $\times$ LTV & $-57{,}1$ & 106,4 & 1,13 (0,32) & 0,3592 \\
+  M6 & LTV$^2$ + ocupación $\times$ LTV & $-69{,}6$ & 100,0 & 5,56 (0,001) & 0,3601 \\
+  \midrule
+  \textbf{Final} & \textbf{M1 sin indicadora de seguro} & $\mathbf{-72{,}4}$ & \textbf{79,0} & 0,22 (0,64)$^*$ & \textbf{0,3594} \\
+  \bottomrule
+  \multicolumn{6}{l}{\footnotesize $^*$ Contra M1: ¿aporta la indicadora de seguro? No.}
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{M1 (+ LTV$^2$) es el único que mejora claramente:} prueba F significativa y el menor AIC
+        y BIC entre M0 y M6. M6 casi empata en AIC, pero el BIC lo castiga por sus parámetros extra.
+  \item \textbf{Los tramos y las interacciones con el seguro no aportan} ($p \geq 0{,}49$): repiten la
+        información del seguro, que casi solo tienen los créditos con LTV sobre 80\,\% (sobre 80\,\% hay
+        solo 13 créditos sin seguro para comparar).
+  \item \textbf{Ocupación $\times$ LTV no aporta} ($p = 0{,}32$) y hay pocos créditos de inversión y
+        segunda vivienda para estimarla con precisión.
+  \item \textbf{En validación ningún modelo se distingue:} los RMSE difieren recién en el cuarto decimal.
+        Se elige M1 porque responde a lo que pidió el profesor y describe mejor el efecto del LTV
+        (decisión M, confirmada por el grupo el 10-12).
+\end{itemize}
+
+\begin{ojo}
+\textbf{La indicadora de seguro (\texttt{con\_seguro}) se sacó del modelo final (decisión N, 11-12).}
+En M1, \texttt{con\_seguro} no era significativa ($p = 0{,}64$) y el porcentaje de cobertura
+(\texttt{mi\_pct}) sí ($p < 0{,}001$). Al sacarla, el AIC baja de $-70{,}6$ a $-72{,}4$, el BIC de 86,9 a
+79,0 y la validación no cambia. Repetía información: correlación 0,95 con \texttt{mi\_pct} y 0,99 con
+``LTV sobre 80\,\%''. El salto que se veía en el EDA (LGD mediana 0,578 sin seguro y 0,384 con seguro)
+ya lo captura \texttt{mi\_pct}, que pasa de 0 a 6--37 al tener seguro. Es el mismo criterio que se usó
+para sacar el DTI en el Hito 2.
+\end{ojo}
+
+% =====================================================================
+\section{Modelo final}
+
+\[
+\text{LGD} = \beta_0 + \beta_1 \log(\text{monto}) + \beta_2\,\text{LTV} + \beta_3\,\text{LTV}^2
++ \beta_4\,\text{\%seguro} + \beta_5\,\text{tasa} + \beta_6\,\text{puntaje} + \text{factores} + \varepsilon
+\]
+Los factores son propósito, ocupación, región, unidades, número de deudores, tipo de propiedad y canal.
+
+\begin{table}[H]
+\centering
+\caption{Coeficientes principales del modelo final (entrenamiento). Fuente: \texttt{final\_02\_coeficientes.csv}.}
+\begin{tabular}{lrcc}
+  \toprule
+  Término & $\hat\beta$ & IC 95\,\% & $p$ \\
+  \midrule
+  log(monto) & $-0{,}1770$ & $[-0{,}1965;\ -0{,}1575]$ & $<0{,}001$ \\
+  LTV & $0{,}0209$ & $[0{,}0136;\ 0{,}0281]$ & $<0{,}001$ \\
+  LTV$^2$ & $-0{,}00011$ & $[-0{,}00016;\ -0{,}00005]$ & $<0{,}001$ \\
+  \% cobertura del seguro & $-0{,}00784$ & $[-0{,}00942;\ -0{,}00626]$ & $<0{,}001$ \\
+  Tasa de interés & $0{,}0571$ & $[0{,}0367;\ 0{,}0775]$ & $<0{,}001$ \\
+  Puntaje de crédito & $-0{,}00033$ & $[-0{,}00049;\ -0{,}00016]$ & $<0{,}001$ \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Interpretación del grupo} (la misma que va en el póster; cada efecto, con lo demás constante):
+\begin{itemize}
+  \item \textbf{Monto:} la LGD baja con el monto. Un monto 10\,\% mayor se asocia a una LGD 0,017 menor,
+        consistente con costos de liquidación fijos que pesan más en créditos chicos.
+  \item \textbf{LTV:} la LGD sube con el LTV (menos capital propio del deudor como colchón), pero cada vez
+        menos: cerca de $+0{,}008$ por punto en LTV 60 y prácticamente nada cerca de 95\,\%.
+  \item \textbf{Seguro:} cada 10 puntos de cobertura se asocian a una LGD 0,078 menor, porque lo que
+        paga la aseguradora se descuenta de la pérdida.
+  \item \textbf{Riesgo del deudor:} más tasa, más LGD ($+0{,}057$ por punto porcentual); más puntaje,
+        menos LGD ($-0{,}033$ por cada 100 puntos).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{final_efecto_ltv.png}
+\caption{Efecto del LTV en el modelo final, respecto de un crédito con LTV de 80\,\% (lo demás
+constante). La banda es el IC 95\,\%.}
+\end{figure}
+
+\begin{simple}
+\textbf{¿Y la ``loma'' del EDA?} En el EDA la LGD subía hasta 70--80\,\% de LTV y luego bajaba. Según el
+grupo, esa bajada no era un efecto del LTV sino del seguro: sobre 80\,\% casi todos tienen seguro, y el
+seguro reduce la pérdida. Cuando el modelo controla por el seguro, la loma desaparece y queda un efecto
+del LTV que sube y se aplana (su máximo estaría en LTV $\approx 98$, casi en el borde de los datos).
+\end{simple}
+
+\begin{simple}
+\textbf{Cómo se lee un término cuadrático:} con LTV y LTV$^2$, subir el LTV en 1 punto cambia la LGD en
+$\beta_2 + 2\beta_3\cdot\text{LTV}$. El efecto depende del LTV de partida, por eso se muestra con un gráfico
+y no con un solo número.
+\end{simple}
+
+% =====================================================================
+\section{Diagnóstico del modelo final}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{final_diagnostico.png}
+\caption{Diagnóstico del modelo final (entrenamiento).}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Linealidad:} los residuos no muestran tendencia frente a los valores ajustados. El
+        término LTV$^2$ capta la curvatura del LTV.
+  \item \textbf{Varianza no constante (heterocedasticidad):} la dispersión de los residuos crece con el
+        valor ajustado (desviación estándar de 0,21 a 0,26; Breusch-Pagan, $p < 0{,}001$). Con errores
+        estándar robustos (HC3) ningún coeficiente cambia de significancia.
+  \item \textbf{Normalidad:} colas algo más pesadas que la normal (curtosis en exceso 0,96); con 3.153
+        créditos no es grave.
+  \item \textbf{Atípicos e influyentes:} 16 residuos estudentizados mayores que 3 en valor absoluto, pero
+        ningún crédito influyente por sí solo (Cook máximo 0,032, muy lejos de 1). Sin las 21 LGD
+        atípicas, los coeficientes casi no cambian.
+  \item \textbf{Multicolinealidad:} el VIF equivalente del bloque LTV + LTV$^2$ es 2,76 y el del \%
+        de cobertura 6,28, por su relación con el LTV sobre 80\,\%. Ambos bajo 10.
+  \item \textbf{Tiempo:} el modelo sobreestima la LGD de 2008--2009 (residuo medio $-0{,}19$ y $-0{,}10$).
+\end{itemize}
+
+\begin{ojo}
+Si en la defensa preguntan por el VIF del LTV y del LTV$^2$ por separado (más de 100): es normal, porque
+una variable y su cuadrado están correlacionadas por construcción. Lo que importa es el VIF del bloque
+(2,76).
+\end{ojo}
+
+% =====================================================================
+\section{Validación del modelo final}
+
+\begin{table}[H]
+\centering
+\caption{Errores del modelo final. El ``modelo nulo'' predice siempre la LGD promedio de entrenamiento.}
+\begin{tabular}{lcccc}
+  \toprule
+  & $n$ & RMSE & MAE & $R^2$ fuera de muestra \\
+  \midrule
+  Entrenamiento & 3.153 & 0,2373 & 0,1871 & --- \\
+  Validación & 803 & 0,3594 & 0,2783 & 0,214 \\
+  Modelo nulo, en validación & 803 & 0,4053 & 0,3154 & --- \\
   \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{itemize}
-  \item \textbf{RMSE y MAE} miden el error típico de predicción. El RMSE eleva los errores al
-        cuadrado, así que pesa más los casos extremos.
-  \item El error en validación es \textbf{mayor que en entrenamiento}, como se esperaba por la mayor
-        dispersión de la LGD reciente; pero el modelo \textbf{supera al modelo nulo}. Explica cerca del
-        22\,\% de la variabilidad fuera de muestra.
-  \item El \textbf{sesgo cambia en el tiempo}: el modelo subestima en 2015--2016 (el 59\,\% de la
-        validación) y sobreestima desde 2018.
+  \item \textbf{RMSE y MAE} miden el error típico de predicción; el RMSE pesa más los errores grandes.
+  \item El modelo \textbf{supera al modelo nulo} y explica cerca del 21\,\% de la variabilidad fuera de
+        muestra, pero el error es \textbf{mayor que en entrenamiento}, como se esperaba por la mayor
+        dispersión de la LGD reciente.
+  \item \textbf{Sesgo en el tiempo} (error = real $-$ predicho): subestima en 2015 y 2016 ($+0{,}054$ y
+        $+0{,}106$) y sobreestima en 2020 y 2021 ($-0{,}192$ y $-0{,}316$). En 2023--2025 el RMSE supera
+        0,60, pero con muy pocos créditos.
 \end{itemize}
 
-El profesor dijo que el sesgo en el tiempo y la mayor dispersión en validación son la
-\textbf{limitación principal}, que no tienen solución con variables de originación y que basta con
-declararlas.
+El profesor indicó que este sesgo y la mayor dispersión en validación son la \textbf{limitación
+principal}, que no se resuelven con variables de originación y que basta con declararlas.
 
 % =====================================================================
-\section{Lo que viene: el póster del 15 de diciembre}\label{sec:viene}
+\section{Resumen de decisiones y estado}\label{sec:viene}
 
-\textbf{Observaciones del profesor al Hito 2 (cumplido):}
-\begin{enumerate}
-  \item El avance tiene todo lo pedido.
-  \item El LTV tiene forma de loma y el modelo lo trata como recta: probar un término cuadrático
-        (LTV$^2$) o LTV por tramos (hasta 80\,\% y sobre 80\,\%), con interacción con el seguro.
-  \item Completo y reducido aportan poco como competidores: comparar el reducido lineal contra el
-        reducido con la no linealidad del LTV o con una interacción (ocupación $\times$ LTV).
-  \item Declarar el sesgo temporal como limitación; no usar la fecha de liquidación.
-\end{enumerate}
-
-\begin{ojo}
-En estos datos, ``LTV sobre 80\,\%'' y ``tener seguro'' son casi la misma variable: con LTV hasta 80\,\%
-ningún crédito tiene seguro (0 de 2.058), y sobre 80\,\% casi todos lo tienen (1.082 de 1.095).
-Una indicadora de tramo junto a la de seguro sería casi perfectamente colineal. Conviene modelar el
-tramo como un \emph{cambio de pendiente} desde 80\,\% o usar LTV$^2$.
-\end{ojo}
+\textbf{Todas las decisiones} (detalle y autor de cada una en \texttt{informe/decisiones.md}):
+\begin{center}
+\small
+\begin{tabular}{cp{12.5cm}}
+  \toprule
+  A & Respuesta: LGD original, sin truncar; el error de validación se mide contra ella. \\
+  B & Comparar modelos anidados con prueba F, AIC y BIC. \\
+  C, H, I & Transformar solo predictores: log(monto); el resto en escala original. \\
+  D & Decisiones del EDA tomadas solo con entrenamiento. \\
+  E & Casos completos: se excluyen los 83 créditos sin DTI o sin puntaje. \\
+  F & Regiones censales, agrupación de factores y partición temporal 80/20. \\
+  G & Se mantienen las 21 LGD atípicas (son pérdidas reales). \\
+  J & Seguro como indicadora + \% de cobertura (Hito 2). \\
+  K & LTV en vez de CLTV. \\
+  L & Reducido del Hito 2: sin DTI ni primer comprador. \\
+  M & Modelo final: reducido + LTV$^2$ (10-12). \\
+  N & Se saca la indicadora de seguro del modelo final (11-12). \\
+  \bottomrule
+\end{tabular}
+\end{center}
 
 \textbf{Roles del Hito 3:}
 \begin{center}
@@ -406,17 +514,23 @@ tramo como un \emph{cambio de pendiente} desde 80\,\% o usar LTV$^2$.
   \toprule
   Rol & Tarea \\
   \midrule
-  1. Modelos & Modelos con la no linealidad del LTV; comparación; modelo final e interpretación de coeficientes. \\
-  2. Diagnóstico & Diagnóstico y validación del modelo final; sección de limitaciones. \\
-  3. Póster & Gráfico del LTV por tramos; armar el póster en Canva; imprimir y subir a Canvas. \\
-  4. Datos y EDA & Figuras del EDA para el póster (listas); sección de motivación, datos y EDA; declaración de uso de IA. \\
+  1. Modelos & Competidores M0--M6, modelo final e interpretación de coeficientes. \textbf{Listo.} \\
+  2. Diagnóstico & Diagnóstico y validación del modelo final; limitaciones. \\
+  3. Póster & Integración en Canva, impresión A0 y subida a Canvas. \\
+  4. Datos y EDA & Figuras del EDA, sección de motivación, datos y EDA, y declaración de uso de IA. \textbf{Listo} (falta completar las filas de otros roles en la declaración). \\
   \bottomrule
 \end{tabular}
 \end{center}
 
-\textbf{Calendario:} jueves 10, el grupo confirma el modelo final; viernes 11, primer borrador y
-declaración de IA; sábado 12, revisión; domingo 13, PDF cerrado; lunes 14, impresión y ensayo;
-martes 15 a las 08:20, presentación.
+\textbf{Lo que queda:}
+\begin{itemize}
+  \item \textbf{Domingo 13:} cerrar el PDF del póster (título, hallazgo clave, conclusiones y pies de figura).
+  \item \textbf{Lunes 14:} imprimir en A0; subir el PDF del póster y la declaración de IA a Canvas;
+        ensayo de la defensa (cada uno explica su código y su sección).
+  \item \textbf{Martes 15, 08:20:} presentación. El profesor elige al azar a dos integrantes para exponer y
+        puede preguntarle a cualquiera sobre cualquier parte. Mensaje directo: pregunta, modelo final y
+        validación.
+\end{itemize}
 
 % =====================================================================
 \section{Glosario rápido}
